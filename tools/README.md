@@ -71,27 +71,27 @@ Yarkie Tools provides a command-line interface (CLI) for executing various tasks
 - Run linting and tests:
 
   ```bash
-  task qa
+  make qa
   ```
 
 - Run specific linting tasks (ruff and ty):
-- Run specific linting tasks (ruff and ty):
 
   ```bash
-  task lint
+  make lint
+  make typecheck
   ```
 
 - Run tests:
 
   ```bash
-  task test
+  make test
   ```
 
-For more details on available tasks, refer to the [Taskfile](Taskfile.yml).
+Run these in `tools/`. `make help` lists every target.
 
 ## Tasks
 
-The project includes a set of tasks defined in the [Taskfile](Taskfile.yml). These tasks cover linting, testing, code formatting, and more. You can customize and extend these tasks based on your project's needs.
+The tasks every Python repository shares (linting, testing, code formatting, and more) are in `mk/`, kept in step by [frip](https://github.com/gotofritz/fripouille). What only this project needs goes in the [Makefile](Makefile).
 
 ## Contributing
 

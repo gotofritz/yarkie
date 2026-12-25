@@ -14,4 +14,4 @@ Ask: "Create new branch? (no/yes/{issue-number} {title})"
 Follow CLAUDE.md standards: create todos, type hints, tests, atomic commits.
 
 **Completion:**
-Run `task qa`, then `/tool-archive {step}`
+Run `make qa` in `tools/`, then `/tool-archive {step}`

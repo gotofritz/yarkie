@@ -264,8 +264,8 @@ class DiscogsRepository(BaseRepository):
             with Session(self.sql_client.engine) as session:
                 # Check if track exists
                 track_stmt = (
-                    session.query(DiscogsTrackTable.id)
-                    .filter(
+                    select(DiscogsTrackTable.id)
+                    .where(
                         and_(
                             DiscogsTrackTable.title == record.title,
                             DiscogsTrackTable.release_id == record.release_id,

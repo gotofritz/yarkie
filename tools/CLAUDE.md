@@ -2,7 +2,8 @@
 
 - Issue tracker: Github
 - Repository: Do not use `gh` CLI for all GitHub operations
-- Task runner is go-task
+- Task runner is `make`, run in `tools/` (`make help` lists every target); the shared
+  targets live in `mk/`, managed by frip, and this project's own in `Makefile`
 
 ## Development Standards
 
@@ -20,7 +21,7 @@ All commit and PR messages should be concise yet comprehensive.
 - All commands should be run from the project root
 - At the start of a session run source .venv/bin/activate
 - Organise work in small, atomic commits
-- At the end of a big set of changes, run `{TASK_RUNNER} qa`
+- At the end of a big set of changes, run `make qa`
 - Limit linting exceptions. If you have to, add a comment explaining why you think you have to.
 
 ## Python

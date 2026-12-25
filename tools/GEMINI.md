@@ -21,12 +21,14 @@ The application is structured around a central `AppContext` that provides access
 
 ## Building and Running
 
-The project uses `go-task` for task management. The following commands are available in the `Taskfile.yml`:
+The project uses `make` for task management, run in `tools/`. `make help` lists every target; the main ones are:
 
-- **`task lint`**: Runs Ruff and MyPy to lint the codebase.
-- **`task test`**: Runs the test suite using Pytest.
-- **`task qa`**: Runs both linting and tests.
-- **`task coverage`**: Opens the test coverage report in a browser.
+- **`make lint`**: Checks the code and its formatting with Ruff, changing no file.
+- **`make lint-fix`**: Applies Ruff's fixes and formats the code.
+- **`make typecheck`**: Checks the types with ty.
+- **`make test`**: Runs the test suite using Pytest, without coverage.
+- **`make qa`**: Runs the linting, the type check and the tests with coverage.
+- **`make coverage-html`**: Opens the test coverage report in a browser.
 
 To run the CLI, you can use the following command:
 

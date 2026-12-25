@@ -1,0 +1,9 @@
+# Created by frip discover. Declare or correct component functions here.
+# "unknown" means not decided yet: detection still applies.
+components:
+  tools: {function: unknown}
+  ui: {function: spa}
+synced:
+  tools:
+    make/python: {version: 1, path: tools/mk/python.mk}
+    make/common: {version: 1, path: tools/mk/common.mk}
