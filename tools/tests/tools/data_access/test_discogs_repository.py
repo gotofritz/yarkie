@@ -3,7 +3,7 @@
 import logging
 
 import pytest
-from sqlalchemy import insert
+from sqlalchemy import insert, select
 from sqlalchemy.orm import Session
 
 from tools.data_access.discogs_repository import DiscogsRepository, create_discogs_repository
@@ -183,7 +183,7 @@ def test_upsert_release_inserts_new_release(
 
     # Verify it was inserted
     with Session(test_sql_client.engine) as session:
-        stmt = session.query(DiscogsReleaseTable).filter(DiscogsReleaseTable.id == 12345)
+        stmt = select(DiscogsReleaseTable).where(DiscogsReleaseTable.id == 12345)
         db_release = session.execute(stmt).scalar()
 
     assert db_release is not None

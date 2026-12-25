@@ -9,8 +9,9 @@ from tools.data_access.sql_client import SQLClient
 
 
 @pytest.fixture()
-def runner(request) -> CliRunner:
-    """Fixture to provide a Click test runner."""
+def runner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> CliRunner:
+    """Fixture to provide a Click test runner, working in an empty temporary folder."""
+    monkeypatch.chdir(tmp_path)
     return CliRunner()
 
 

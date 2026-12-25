@@ -8,7 +8,6 @@ dependencies = [
   "aiohttp>=3.11.8",
   "alembic>=1.15.2",
   "click>=8.1.7",
-  "go-task-bin>=3.44.1",
   "pandas>=2.2.3",
   "pydantic>=2.10.2",
   "pydantic-settings>=2.8.1",
@@ -17,7 +16,7 @@ dependencies = [
   "questionary>=2.0.1",
   "requests>=2.32.3",
   "sqlalchemy>=2.0.40",
-  "yt-dlp==2026.06.20.234736.dev0",
+  "yt-dlp==2026.12.22.232701.dev0",
   "yt-dlp-ejs>=0.8.0",
 ]
 
@@ -46,3 +45,6 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tools"]
+
+[tool.uv]
+exclude-newer-package = { "yt-dlp"= false }

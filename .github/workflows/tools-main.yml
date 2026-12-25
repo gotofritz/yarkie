@@ -37,7 +37,7 @@ jobs:
 
       - name: Run QA checks
         run: |
-          uv run task qa
+          make qa
 
       - name: Generate coverage badge
         run: |
