@@ -23,7 +23,6 @@ dependencies = [
 [dependency-groups]
 dev = [
   "faker>=33.1.0",
-  "pillow>=11.0.0",
   "polyfactory>=2.18.1",
   "pytest>=8.3.4",
   "pytest-asyncio>=0.24.0",
