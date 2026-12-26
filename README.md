@@ -10,5 +10,4 @@ Tool to manage YT videos locally. Inspired by yark
 
 ## Code organisation
 
-├── [tools](./tools/) # cli app<br>
-└── [ui](./ui/) # web frontend
+└── [tools](./tools/) # cli app
