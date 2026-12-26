@@ -1,10 +1,9 @@
 name: Tools PR Checks
 
 on:
+  # No path filter: main waits for this check, and a workflow that a filter skips
+  # never reports, so the pull request could never merge.
   pull_request:
-    paths:
-      - "tools/**"
-      - ".github/workflows/tools-*.yml"
     types:
       - opened
       - edited
