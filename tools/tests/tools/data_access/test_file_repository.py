@@ -28,7 +28,7 @@ async def test_write_thumbnail_happy_path(faker, tmp_path, mock_config):
     """Writes an image file."""
     sut = FileRepository(config=mock_config, root=tmp_path)
     key = "C" + faker.word()
-    image = faker.image(image_format="webp")
+    image = faker.binary(length=256)
     expected_path = f"{tmp_path}/thumbnails/c/{key}.webp"
     generated_path = await sut.write_thumbnail(key=key, image=image)
     assert generated_path == expected_path
@@ -54,7 +54,7 @@ def test_move_video_after_download_happy_path(faker, tmp_path, mock_config):
 
     # it doesn't matter whether it's really a video or not, it's just
     # moved around, there is not attempt at reading it.
-    video = faker.image()
+    video = faker.binary(length=256)
     src_folder: Path = tmp_path / faker.word() / faker.word()
     src_folder.mkdir(parents=True, exist_ok=True)
     src_path: Path = src_folder / (key + ".mp4")
