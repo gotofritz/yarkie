@@ -66,6 +66,12 @@ To set up Yarkie Tools, follow these steps:
 
 ## Usage
 
+Run `uv run tools playlist refresh` in `tools/` to refresh enabled playlists,
+starting with the one refreshed longest ago. Each playlist's timestamp is
+saved when its refresh finishes. If you interrupt a run, repeat the command
+to process the unfinished playlists before revisiting the completed ones.
+To choose the order yourself, pass the playlist IDs after `refresh`.
+
 Yarkie Tools provides a command-line interface (CLI) for executing various tasks. Here are some common commands:
 
 - Run linting and tests:

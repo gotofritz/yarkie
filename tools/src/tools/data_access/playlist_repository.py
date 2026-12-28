@@ -9,7 +9,7 @@ relationships, and deleting playlists.
 from logging import Logger
 from typing import Any, Optional, cast
 
-from sqlalchemy import CursorResult, delete, desc, select, update
+from sqlalchemy import CursorResult, delete, func, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -58,14 +58,17 @@ class PlaylistRepository(BaseRepository):
         -------
         tuple[str, ...]
             A tuple of playlist IDs for all enabled playlists, ordered by
-            last_updated (most recent first).
+            last_updated (oldest first).
         """
         try:
             with Session(self.sql_client.engine) as session:
                 stmt = (
                     select(PlaylistsTable.id)
                     .where(PlaylistsTable.enabled.is_(True))
-                    .order_by(desc(PlaylistsTable.last_updated))
+                    .order_by(
+                        func.replace(PlaylistsTable.last_updated, "T", " "),
+                        PlaylistsTable.id,
+                    )
                 )
 
                 result = session.execute(stmt)

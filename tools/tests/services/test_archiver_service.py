@@ -1,7 +1,8 @@
-from unittest.mock import MagicMock, Mock
+from unittest.mock import MagicMock, Mock, call
 
 import pytest
 
+from tools.config.app_config import YarkieSettings
 from tools.data_access.file_repository import FileRepository
 from tools.data_access.playlist_repository import PlaylistRepository
 from tools.data_access.video_repository import VideoRepository
@@ -67,17 +68,39 @@ def test_refresh_playlist_no_videos(
     assert len(logger.mock_calls) == 3
 
 
+def test_refresh_playlist_explicit_keys_preserve_order_after_empty_result(
+    youtube_dao: MagicMock,
+    playlist_repository: MagicMock,
+    video_repository: MagicMock,
+    sync_service: MagicMock,
+    mock_config: YarkieSettings,
+) -> None:
+    playlist = FakePlaylistFactory.build(id="a")
+    youtube_dao.get_info.side_effect = [[], [playlist]]
+    video_repository.pass_needs_download.return_value = []
+    service = ArchiverService(
+        youtube=youtube_dao,
+        playlist_repository=playlist_repository,
+        video_repository=video_repository,
+        sync_service=sync_service,
+        config=mock_config,
+    )
+
+    service.refresh_playlist(keys=("b", "a"))
+
+    playlist_repository.get_all_playlists_keys.assert_not_called()
+    assert youtube_dao.get_info.call_args_list == [call(("b",)), call(("a",))]
+    sync_service.sync_youtube_data.assert_called_once_with(all_records=[playlist])
+
+
 def test_refresh_playlist_happy_path(
     youtube_dao, logger, video_repository, sync_service, faker, mock_config, playlist_repository
 ):
     """Test refresh_playlist when videos are found."""
     videos_to_download = FakeVideoFactory.batch(size=2, downloaded=0, deleted=0, video_file="")
-    fresh_info = (
-        videos_to_download
-        + FakePlaylistFactory.batch(size=1)
-        + FakeDeletedVideoFactory.batch(size=1)
-    )
-    youtube_dao.get_info.return_value = fresh_info
+    video_records = videos_to_download + FakeDeletedVideoFactory.batch(size=1)
+    playlists = FakePlaylistFactory.batch(size=1)
+    youtube_dao.get_info.return_value = video_records + playlists
 
     # Mock video repository methods
     video_repository.refresh_download_field = Mock()
@@ -102,28 +125,31 @@ def test_refresh_playlist_happy_path(
         thumbnail_downloader=mock_thumbnail_downloader,
     )
 
-    expected_key = faker.uuid4()
+    expected_key = (faker.uuid4(),)
     archiver_service.refresh_playlist(expected_key)
 
-    sync_service.sync_youtube_data.assert_called_once_with(all_records=fresh_info)
+    assert sync_service.sync_youtube_data.call_args_list == [
+        call(all_records=video_records),
+        call(all_records=playlists),
+    ]
     mock_video_downloader.download_videos.assert_called_once_with(
         keys=[video.id for video in videos_to_download]
     )
     mock_thumbnail_downloader.download_thumbnails.assert_called_once_with(
         key_url_pairs=[(video.id, video.thumbnail) for video in videos_to_download]
     )
-    video_repository.refresh_deleted_videos.assert_called_once_with(all_videos=fresh_info)
+    video_repository.refresh_deleted_videos.assert_called_once_with(all_videos=video_records)
     video_repository.refresh_download_field.assert_called_once()
 
     expected_log_messages = [
         f"Now refreshing: {expected_key}",
         "info from youtube",
         "...found 3 videos in total",
-        "Updating DB record for playlist...",
         "2 need downloading",
         "Downloading videos...",
         "Downloading thumbnails...",
         "Refreshing database...",
+        "Updating DB record for playlist...",
     ]
     assert len(logger.mock_calls) == len(expected_log_messages)
     for i, msg in enumerate(expected_log_messages):
@@ -135,12 +161,11 @@ def test_refresh_playlist_nothing_to_download(
 ):
     """Test refresh_playlist when videos are found but nothing needs downloading."""
     videos_to_download = []
-    fresh_info = (
-        FakeVideoFactory.batch(size=2, downloaded=1, deleted=0)
-        + FakePlaylistFactory.batch(size=1)
-        + FakeDeletedVideoFactory.batch(size=1)
-    )
-    youtube_dao.get_info.return_value = fresh_info
+    video_records = FakeVideoFactory.batch(
+        size=2, downloaded=1, deleted=0
+    ) + FakeDeletedVideoFactory.batch(size=1)
+    playlists = FakePlaylistFactory.batch(size=1)
+    youtube_dao.get_info.return_value = video_records + playlists
 
     # Mock video repository methods
     video_repository.refresh_download_field = Mock()
@@ -165,10 +190,13 @@ def test_refresh_playlist_nothing_to_download(
         thumbnail_downloader=mock_thumbnail_downloader,
     )
 
-    expected_key = faker.uuid4()
+    expected_key = (faker.uuid4(),)
     archiver_service.refresh_playlist(expected_key)
 
-    sync_service.sync_youtube_data.assert_called_once_with(all_records=fresh_info)
+    assert sync_service.sync_youtube_data.call_args_list == [
+        call(all_records=video_records),
+        call(all_records=playlists),
+    ]
     mock_video_downloader.download_videos.assert_not_called()
     mock_thumbnail_downloader.download_thumbnails.assert_not_called()
     video_repository.refresh_deleted_videos.assert_not_called()
@@ -178,8 +206,8 @@ def test_refresh_playlist_nothing_to_download(
         f"Now refreshing: {expected_key}",
         "info from youtube",
         "...found 3 videos in total",
-        "Updating DB record for playlist...",
         "No videos need downloading",
+        "Updating DB record for playlist...",
     ]
     assert len(logger.mock_calls) == len(expected_log_messages)
     for i, msg in enumerate(expected_log_messages):
