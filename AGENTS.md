@@ -45,8 +45,5 @@ Before merging a change to the architecture, boundaries or core patterns, update
   the mocks in `conftest.py`.
 - `tools/docs/project-plan.md` is a plan from before OpenSpec that is not finished: songs instead
   of videos at the centre of the data. Read it only to work on it.
-- frip manages `tools/mk/`, `infra/` except `main.tf` and `imports.tf`, and the workflows
-  `audit-python.yml`, `pr-title.yml` and `terraform.yml`: don't edit them here. This
-  repository's own make targets go in `tools/Makefile`.
 - The repository's settings are in `infra/main.tf` (Terraform): change them there, not on
   GitHub. A PR that touches it gets a plan, and the merge to `main` applies it.
