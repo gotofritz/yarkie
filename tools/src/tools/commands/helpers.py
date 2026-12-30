@@ -5,7 +5,7 @@ This module provides utilities for reducing boilerplate in interactive commands.
 """
 
 import sys
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from typing import TypeVar
 
@@ -25,7 +25,7 @@ def input_is_terminal() -> bool:
 
 
 @contextmanager
-def answers_from_terminal(*, error: str) -> Iterator[None]:
+def answers_from_terminal(*, error: str) -> Generator[None]:
     """Let prompts ask the user even when standard input is a pipe.
 
     Stop with the error message if there is no terminal to ask on.

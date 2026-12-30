@@ -1,5 +1,6 @@
 """Convert downloaded videos to another file format."""
 
+import sys
 from pathlib import Path
 
 import click
@@ -73,8 +74,7 @@ def convert(ctx: click.Context, *, text: str | None, output: Path) -> None:
 def _find_videos(*, text: str | None, search: VideoSearchService) -> list[Video]:
     """Return the videos to choose from, and name those that cannot be used."""
     if text is None:
-        lines = click.get_text_stream("stdin")
-        ids = [line.split("\t")[0].strip() for line in lines]
+        ids = [line.split("\t")[0].strip() for line in sys.stdin]
         found = search.find_ids_with_file(video_ids=[video_id for video_id in ids if video_id])
         nothing = "There is no video to convert."
     else:
