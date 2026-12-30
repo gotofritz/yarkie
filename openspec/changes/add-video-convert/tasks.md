@@ -8,21 +8,26 @@ Each task starts with failing tests for the scenarios it covers.
 - [ ] 1.2 Add `VideoSearchService` and its factory, and make `video search` use it; verify with `test_video_search_service.py` and the existing cases in `test_search.py`
 - [ ] 1.3 Add `--id` and a repeatable `--title` to `video search`, with examples in its help; verify that `test_search.py` covers every `video-search` scenario
 
-## 2. Pick a video
+- [ ] 1.4 Print plain lines from `video search` when its output is not a terminal; verify with new cases in `test_search.py`, with the existing ones run as on a terminal
 
-- [ ] 2.1 Add the lookup for `convert` to `VideoSearchService` (id first, then title, only files on disk); verify with `test_video_search_service.py`
-- [ ] 2.2 Add `commands/video/picker.py` (nine per list, narrowing, quit) on top of `prompt_numbered_choice`; verify that `test_picker.py` covers every list and narrowing scenario
+## 2. Choose the videos
 
-## 3. Convert it
+- [ ] 2.1 Add the lookups for `convert` to `VideoSearchService` (id first, then title; a list of piped ids; only files on disk); verify with `test_video_search_service.py`
+- [ ] 2.2 Add `commands/video/picker.py` (nine per list, narrowing, quit, answers from `/dev/tty`) on top of `prompt_numbered_choice`; verify that `test_picker.py` covers every list and narrowing scenario
+
+## 3. Convert them
 
 - [ ] 3.1 Add `VideoConversionService` (ffmpeg present, format check, temporary file, rename) and its factory; verify with `test_video_conversion_service.py`, with ffmpeg mocked
-- [ ] 3.2 Add the `video convert` command (`-i`, output path, overwrite prompt, error messages); verify with `test_convert.py`
-- [ ] 3.3 Describe `video convert` and the new `video search` options in `tools/README.md`; verify that the documented commands run as written
+- [ ] 3.2 Add `video convert` for one video, from `-i` or a pipe (overwrite prompt, error messages); verify with `test_convert.py`
+- [ ] 3.3 Add `commands/video/output_names.py` (placeholders, safe names, length, clashes); verify with `test_output_names.py`
+- [ ] 3.4 Convert every video when the path has a placeholder (skip existing files, carry on after a failure, exit status); verify with `test_convert.py`
+- [ ] 3.5 Describe `video convert`, the pipe and the new `video search` options in `tools/README.md`; verify that the documented commands run as written
 
 ## 4. Check the whole
 
 - [ ] 4.1 Run `video convert` with the real ffmpeg on a generated video and a temporary database, for `mp3`, `mkv` and `xyz`; verify the two files with `ffprobe` and the error for the third
-- [ ] 4.2 Run `make -C tools qa`; verify that it passes with coverage of at least 95%
+- [ ] 4.2 Run `video search | video convert` in a real shell with the same videos, once with a list to pick from and once with `{title}`; verify the files
+- [ ] 4.3 Run `make -C tools qa`; verify that it passes with coverage of at least 95%
 
 ## Workflow follow-up
 

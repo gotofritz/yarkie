@@ -15,19 +15,25 @@ example as an MP3, you have to look up its id, find the file and run ffmpeg by h
 - X is a video id, or a piece of the title. `convert` finds it with the same search as
   `video search`. If several videos match, it lists up to nine and asks which one; typing more
   text narrows the list.
+- `convert` also takes its videos from a pipe:
+  `tools video search --title watermelon | tools video convert /tmp/watermelon-man.mp3`.
+- With `{title}` or `{id}` in the name of the output file, as in `/tmp/{title}.mp3`, `convert`
+  converts every video found, one file each, instead of asking.
+- **BREAKING** for scripts that read it: when its output is piped, `video search` prints only an
+  id, a tab and the title for each video. On screen it looks the same as now.
 - Stop with an error message if ffmpeg cannot write the format.
 - Set up OpenSpec in this repository (`openspec/`). This is its first change.
 
-Out of scope: converting several videos at once, choosing codecs or quality, and recording
+Out of scope: converting several videos at the same time, choosing codecs or quality, and recording
 converted files in the database.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `video-search`: find videos in the library by id and title. It covers only what this change adds
-  to `video search`, not the filters that are there already.
-- `video-conversion`: pick a downloaded video and convert it to another file format.
+- `video-search`: find videos in the library by id and title, and pass them to another command. It
+  covers only what this change adds to `video search`, not the filters that are there already.
+- `video-conversion`: convert one or more downloaded videos to another file format.
 
 ### Modified Capabilities
 
@@ -36,6 +42,7 @@ None.
 ## Impact
 
 - `tools/src/tools/commands/video/`: two new options on `search`, and a new `convert` command.
-  `video delete` does not change, nor does `video search` without the new options.
+  `video delete` does not change, nor what `video search` shows on screen without the new
+  options.
 - `VideoRepository.get_videos` gets id and title filters. Two new services. No database migration.
 - ffmpeg must be on the `PATH` for `convert`. No new Python dependency.

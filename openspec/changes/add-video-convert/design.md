@@ -5,7 +5,7 @@
 See proposal.md for the motivation. What shapes the approach:
 
 - `video search` calls `VideoRepository.get_videos`, which filters by downloaded and deleted
-  status. It prints its results and asks nothing, so it can be used in a pipe.
+  status. It prints a count, then indented lines with status flags, which are awkward to parse.
 - `VideosTable.video_file` holds the path of the downloaded file. The file may since have gone.
 - `prompt_numbered_choice` in `commands/helpers.py` already prints a numbered list and accepts a
   number, free text or `q`.
@@ -18,7 +18,8 @@ See proposal.md for the motivation. What shapes the approach:
 
 **Non-Goals:**
 
-- Making `video search` interactive, or changing how it prints its results.
+- Making `video search` interactive, or changing what it shows on screen.
+- Running several ffmpeg processes at once. ffmpeg already uses several cores.
 
 ## Decisions
 
@@ -26,22 +27,53 @@ See proposal.md for the motivation. What shapes the approach:
 
 ```
 commands/video/search.py ------------------+
-                                           v
-commands/video/convert.py --> picker.py --> VideoSearchService --> VideoRepository.get_videos
-          |                   (list, prompt, narrow)                (new: id and title filters)
+          :                                v
+          : ids, by pipe              VideoSearchService --> VideoRepository.get_videos
+          v                                ^                 (new: id and title filters)
+commands/video/convert.py -----------------+
           |
-          +-----------------> VideoConversionService --> ffmpeg
+          +--> picker.py                (list, prompt, narrow)
+          +--> output_names.py          (placeholders, safe and distinct names)
+          +--> VideoConversionService   (ffmpeg)
 ```
 
 `get_videos` gets the id and title filters. `VideoSearchService` calls it for `video search`, and
-adds what `convert` needs: id first, then title, and only files on disk. `video search` moves to
-the service because commands should not call repositories.
+adds what `convert` needs: id first, then title, a lookup of piped ids, and only files on disk.
+`video search` moves to the service because commands should not call repositories.
 
-`picker.py` prompts and returns a `Video` or nothing. It knows nothing about ffmpeg, so another
-command can use it. `VideoConversionService` takes a source path and an output path, and knows
-nothing about searching.
+`picker.py` prompts and returns a `Video` or nothing. It narrows the videos it was given, so it
+works the same for `-i` and for a pipe. `VideoConversionService` converts one source path to one
+output path, and `convert` loops over it.
 
 Alternative: `convert` runs its own title query. Two queries could then drift apart.
+
+### The output path decides between one video and all
+
+A search is allowed to find many videos, so `search` never limits them. A plain output path can
+hold one video, so `convert` asks which. A path with `{title}` or `{id}` can hold them all, so it
+does not ask.
+
+Alternative: an `--all` flag. It would still need a rule for naming the files.
+
+### `video search` prints plain lines when piped
+
+It checks whether standard output is a terminal, as `ls` and `git` do. The id comes first and a tab
+ends it, so `cut -f1` works too. Click's test runner is not a terminal, so the existing
+`test_search.py` tests need a fixture that says it is.
+
+Alternative: a `--plain` flag. The pipe would then fail for anyone who forgets it.
+
+### Read answers from `/dev/tty`
+
+In a pipe, standard input holds the ids. `convert` reads them to the end, then opens `/dev/tty`
+for the list and for the overwrite question. If it cannot be opened, there is nobody to ask, and
+the command stops with an error. This covers macOS and Linux, not Windows.
+ffmpeg gets no standard input, so that it cannot swallow either.
+
+### Skip existing files when converting them all
+
+A question for each file would interrupt a long run. Skipping also makes it cheap to run the same
+command again after a failure.
 
 ### Match titles with `instr`
 
@@ -69,6 +101,10 @@ No codec options are passed: ffmpeg picks its defaults for the extension.
 
 - [ffmpeg re-encodes even when copying the streams would do, for example MP4 to MKV, which is
   slower and loses some quality] → Accepted for now; an option can be added later.
+- [A broad search with `{title}` converts many videos] → The command says how many before it
+  starts, and Ctrl-C keeps the finished files.
+- [The shell can expand `{title}`] → Common shells leave a single word in braces alone. The examples
+  quote it anyway.
 - [An ffmpeg build without the `lavfi` input would fail the check for every format] → The error
   includes ffmpeg's own message.
 - [Image and subtitle formats such as PNG and SRT fail the check, though ffmpeg knows them] →

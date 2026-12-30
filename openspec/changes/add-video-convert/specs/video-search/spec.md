@@ -50,3 +50,23 @@ other options.
 #### Scenario: No new options
 - **WHEN** the user runs `tools video search` without `--id` or `--title`
 - **THEN** it lists the same videos as before this change
+
+### Requirement: Print plain lines to a pipe
+When its output is not a terminal, `tools video search` SHALL print one line per video, with the
+id, a tab and the title, and nothing else. Messages go to standard error.
+
+#### Scenario: Output is piped
+- **WHEN** two videos match and the output goes to another command
+- **THEN** that command receives exactly two lines, each with an id, a tab and a title
+
+#### Scenario: Nothing found
+- **WHEN** no video matches and the output goes to another command
+- **THEN** that command receives no lines, and the message that no videos were found goes to standard error
+
+#### Scenario: Title has a tab or line break
+- **WHEN** a title contains a tab or a line break
+- **THEN** it is printed as a space, so that each video stays on one line
+
+#### Scenario: Output is a terminal
+- **WHEN** the output is a terminal
+- **THEN** the count, titles and status flags are shown as before this change
