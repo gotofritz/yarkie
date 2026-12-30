@@ -89,6 +89,39 @@ Yarkie Tools provides a command-line interface (CLI) for executing various tasks
 
 Run these in `tools/`. `make help` lists every target.
 
+### Find videos
+
+`tools video search` lists videos by id, by text in the title, or by status. `--title` ignores case,
+and you can repeat it to narrow the results:
+
+```bash
+tools video search --id yv3dtaM_x3U
+tools video search --title miles --title live --downloaded 1
+```
+
+When you pipe its output, each video is one line: its id, a tab and its title.
+
+### Convert videos
+
+`tools video convert` turns a downloaded video into another format, which it takes from the
+extension of the output file. It needs [ffmpeg](https://ffmpeg.org) on your `PATH`.
+
+```bash
+# By id, or by text in the title
+tools video convert -i yv3dtaM_x3U /tmp/so-what.mp3
+tools video convert -i watermelon /tmp/watermelon-man.mp3
+
+# From a search
+tools video search --title watermelon | tools video convert /tmp/watermelon-man.mp3
+
+# Every video that is found, one file each
+tools video search --title watermelon | tools video convert '/tmp/{title}.mp3'
+```
+
+If several videos are found, it lists up to nine and asks for one. Type its number, or more text to
+narrow the list. With `{title}` or `{id}` in the file name it converts them all instead, and skips
+files that exist already.
+
 ## Tasks
 
 The tasks every Python repository shares (linting, testing, code formatting, and more) are in `mk/`, kept in step by [frip](https://github.com/gotofritz/fripouille). What only this project needs goes in the [Makefile](Makefile).

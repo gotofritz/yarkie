@@ -19,13 +19,18 @@ def output_is_terminal() -> bool:
     return sys.stdout.isatty()
 
 
+def input_is_terminal() -> bool:
+    """Tell whether standard input is a terminal, and not a pipe or a file."""
+    return sys.stdin.isatty()
+
+
 @contextmanager
 def answers_from_terminal(*, error: str) -> Iterator[None]:
     """Let prompts ask the user even when standard input is a pipe.
 
     Stop with the error message if there is no terminal to ask on.
     """
-    if sys.stdin.isatty():
+    if input_is_terminal():
         yield
         return
 
