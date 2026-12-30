@@ -5,7 +5,8 @@ This module provides utilities for reducing boilerplate in interactive commands.
 """
 
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from typing import TypeVar
 
 import click
@@ -16,6 +17,30 @@ T = TypeVar("T")
 def output_is_terminal() -> bool:
     """Tell whether standard output is a terminal, and not a pipe or a file."""
     return sys.stdout.isatty()
+
+
+@contextmanager
+def answers_from_terminal(*, error: str) -> Iterator[None]:
+    """Let prompts ask the user even when standard input is a pipe.
+
+    Stop with the error message if there is no terminal to ask on.
+    """
+    if sys.stdin.isatty():
+        yield
+        return
+
+    try:
+        terminal = open("/dev/tty", encoding="utf-8")
+    except OSError as e:
+        raise click.ClickException(error) from e
+
+    piped = sys.stdin
+    with terminal:
+        sys.stdin = terminal
+        try:
+            yield
+        finally:
+            sys.stdin = piped
 
 
 def prompt_numbered_choice(

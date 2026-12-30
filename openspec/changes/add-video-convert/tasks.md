@@ -12,8 +12,8 @@ Each task starts with failing tests for the scenarios it covers.
 
 ## 2. Choose the videos
 
-- [ ] 2.1 Add the lookups for `convert` to `VideoSearchService` (id first, then title; a list of piped ids; only files on disk); verify with `test_video_search_service.py`
-- [ ] 2.2 Add `commands/video/picker.py` (nine per list, narrowing, quit, answers from `/dev/tty`) on top of `prompt_numbered_choice`; verify that `test_picker.py` covers every list and narrowing scenario
+- [x] 2.1 Add the lookups for `convert` to `VideoSearchService` (id first, then title; a list of piped ids; only files on disk); verify with `test_video_search_service.py`
+- [x] 2.2 Add `commands/video/picker.py` (nine per list, narrowing, quit, answers from `/dev/tty`) on top of `prompt_numbered_choice`; verify that `test_picker.py` covers every list and narrowing scenario
 
 ## 3. Convert them
 
