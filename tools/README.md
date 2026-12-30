@@ -99,7 +99,18 @@ tools video search --id yv3dtaM_x3U
 tools video search --title miles --title live --downloaded 1
 ```
 
-When you pipe its output, each video is one line: its id, a tab and its title.
+It leaves out videos marked as deleted. `--deleted 1` lists only those.
+
+`--full` shows every field of each video, including `video_file`, the path of its file.
+
+When you pipe its output, each video is one line: its id, a tab and its title. With `--full` the
+line has every field, separated by tabs, in this order: `id`, `title`, `description`, `uploader`,
+`duration`, `upload_date`, `width`, `height`, `video_file`, `thumbnail`, `deleted`,
+`discogs_track_id`, `last_updated`, `downloaded`, `is_tune`. To get only the paths:
+
+```bash
+tools video search --title miles --full | cut -f 9
+```
 
 ### Convert videos
 

@@ -23,18 +23,20 @@ def library(tmp_path: Path) -> Iterator[Callable[..., Video]]:
     folder = tmp_path / "library"
     folder.mkdir()
 
-    def add(video_id: str, title: str, *, on_disk: bool = True) -> Video:
+    def add(video_id: str, title: str, *, on_disk: bool = True, deleted: bool = False) -> Video:
         file = folder / f"{video_id}.mp4"
         if on_disk:
             file.write_text(f"original {video_id}")
-        videos[video_id] = Video(id=video_id, title=title, video_file=str(file))
+        videos[video_id] = Video(id=video_id, title=title, video_file=str(file), deleted=deleted)
         return videos[video_id]
 
     with patch("tools.cli.create_video_repository") as mock_factory:
         repository = mock_factory.return_value
         repository.get_video_by_id.side_effect = lambda *, video_id: videos.get(video_id)
-        repository.get_videos.side_effect = lambda *, titles, **_: [
-            video for video in videos.values() if video.title_contains(titles)
+        repository.get_videos.side_effect = lambda *, titles, deleted, **_: [
+            video
+            for video in videos.values()
+            if video.title_contains(titles) and deleted in (None, video.deleted)
         ]
         yield add
 
@@ -120,6 +122,28 @@ def test_convert_title_in_any_case_converts_the_only_match(convert, library) -> 
     assert Path("song.mp3").read_text() == "converted abc"
 
 
+def test_convert_title_of_deleted_video_is_not_offered(convert, library) -> None:
+    """Should leave deleted videos out, as a search does."""
+    library("abc", "Watermelon Man")
+    library("def", "Watermelon Man (deleted)", deleted=True)
+
+    result = convert("-i", "watermelon", "song.mp3")
+
+    assert result.exit_code == 0, result.output
+    assert Path("song.mp3").read_text() == "converted abc"
+
+
+@pytest.mark.parametrize(("args", "stdin"), [(["-i", "def"], ""), ([], "def\n")])
+def test_convert_id_of_deleted_video_converts_it(convert, library, args, stdin) -> None:
+    """Should take an id at its word."""
+    library("def", "Watermelon Man", deleted=True)
+
+    result = convert(*args, "song.mp3", stdin=stdin)
+
+    assert result.exit_code == 0, result.output
+    assert Path("song.mp3").read_text() == "converted def"
+
+
 def test_convert_several_titles_converts_the_one_picked(convert, library) -> None:
     """Should list the titles and take the number."""
     library("a", "Miles 1")
@@ -175,7 +199,9 @@ def test_convert_id_without_file_is_an_error(convert, library) -> None:
     assert "no file on disk" in result.stderr
 
 
-@pytest.mark.parametrize("line", ["abc\tSo What\n", "abc\n", "\nabc\tSo What"])
+@pytest.mark.parametrize(
+    "line", ["abc\tSo What\n", "abc\n", "\nabc\tSo What", "abc\tSo What\t\t9.5\t/a.mp4\n"]
+)
 def test_convert_one_piped_video_converts_it(convert, library, line: str) -> None:
     """Should read the id, with or without a title after it."""
     library("abc", "So What")

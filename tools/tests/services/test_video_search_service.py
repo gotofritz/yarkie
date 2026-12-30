@@ -45,6 +45,17 @@ def test_search_filters_returns_what_the_repository_finds(
     )
 
 
+def test_search_deleted_videos_only_when_asked_for(
+    service: VideoSearchService, video_repository: MagicMock
+) -> None:
+    """Should leave out deleted videos by default."""
+    service.search(titles=["x"])
+    assert video_repository.get_videos.call_args.kwargs["deleted"] is False
+
+    service.search(titles=["x"], deleted=True)
+    assert video_repository.get_videos.call_args.kwargs["deleted"] is True
+
+
 @pytest.fixture
 def downloaded(tmp_path: Path) -> Callable[[str, str], Video]:
     """Provide a maker of videos whose file is on disk."""
@@ -92,6 +103,7 @@ def test_find_with_file_title_returns_videos_on_disk(
 
     assert service.find_with_file(text="So").videos == [video]
     assert video_repository.get_videos.call_args.kwargs["titles"] == ["So"]
+    assert video_repository.get_videos.call_args.kwargs["deleted"] is False
 
 
 def test_find_ids_with_file_sorts_out_what_cannot_be_used(

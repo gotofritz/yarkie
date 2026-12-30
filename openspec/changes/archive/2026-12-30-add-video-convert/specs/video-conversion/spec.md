@@ -49,8 +49,8 @@ before the first tab. With `-i`, it SHALL ignore standard input.
 
 ### Requirement: Select the video by id or title
 The system SHALL treat X as a video id first, and as a piece of the title only when no video has
-exactly that id. Titles match as the `video-search` capability describes, and only videos whose
-file is on disk are considered.
+exactly that id. Titles match as the `video-search` capability describes, which leaves out deleted
+videos, and only videos whose file is on disk are considered.
 
 #### Scenario: X is an id
 - **WHEN** X equals the id of a downloaded video
@@ -67,6 +67,14 @@ file is on disk are considered.
 #### Scenario: Matching video has no file
 - **WHEN** a title contains X but the video's file is not on disk
 - **THEN** that video is not offered
+
+#### Scenario: Matching video is deleted
+- **WHEN** a title contains X but the video is marked as deleted
+- **THEN** that video is not offered
+
+#### Scenario: Id of a deleted video
+- **WHEN** X, or an id that was piped in, is the id of a deleted video whose file is on disk
+- **THEN** that video is converted, because an id names one video and searches for nothing
 
 #### Scenario: Piped video has no file
 - **WHEN** the file of a video that was piped in is not on disk
