@@ -69,7 +69,7 @@ the user gives `--deleted 1`, which lists only deleted videos.
 
 ### Requirement: Print plain lines to a pipe
 When its output is not a terminal, `tools video search` SHALL print one line per video, with the
-id, a tab and the title, and nothing else. Messages go to standard error.
+id, a tab and the title, and nothing else unless `--full` is given. Messages go to standard error.
 
 #### Scenario: Output is piped
 - **WHEN** two videos match and the output goes to another command
@@ -86,3 +86,24 @@ id, a tab and the title, and nothing else. Messages go to standard error.
 #### Scenario: Output is a terminal
 - **WHEN** the output is a terminal
 - **THEN** the count, titles and status flags are shown as before this change
+
+### Requirement: Show every field
+With `--full`, `tools video search` SHALL show every field of each video's database row, including
+the path of its file. Without it, or with `--no-full`, it shows results as the other requirements
+describe.
+
+#### Scenario: Full results on a terminal
+- **WHEN** the user runs `tools video search --title Miles --full` on a terminal
+- **THEN** each video is shown as a block with one line per field, with the field's name and its value
+
+#### Scenario: Full results in a pipe
+- **WHEN** the output of `tools video search --full` goes to another command
+- **THEN** each video is one line with its fields separated by tabs, in the order of the database columns, which starts with the id and the title
+
+#### Scenario: Full results into convert
+- **WHEN** the user runs `tools video search --title watermelon --full | tools video convert song.mp3`
+- **THEN** it works as it does without `--full`
+
+#### Scenario: Empty and yes-or-no fields
+- **WHEN** a field has no value, or is true or false
+- **THEN** it is shown as nothing, or as `1` or `0`

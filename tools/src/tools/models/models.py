@@ -83,6 +83,17 @@ class Video(BaseModel, extra="ignore"):
         return all(text.casefold() in title for text in texts)
 
 
+class VideoRow(Video):
+    """A video with the columns that only the database knows.
+
+    They are not in Video because a Video is written back to the database whole,
+    which would reset them.
+    """
+
+    discogs_track_id: int | None = None
+    is_tune: bool = True
+
+
 class DeletedYoutubeObj(BaseModel, extra="ignore"):
     """Model for deleted video entries in the database.
 

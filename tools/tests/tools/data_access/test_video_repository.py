@@ -702,3 +702,16 @@ def test_get_videos_title_and_limit_applies_limit_last(db_with_titles: SQLClient
     repository = VideoRepository(sql_client=db_with_titles, logger=Mock())
 
     assert [v.id for v in repository.get_videos(titles=["live"], limit=2)] == ["b", "d"]
+
+
+def test_get_videos_returns_every_column(test_sql_client: SQLClient) -> None:
+    """Should include the columns that a Video does not have."""
+    with Session(test_sql_client.engine) as session:
+        session.add(VideosTable(id="a", title="A", discogs_track_id=7, is_tune=False))
+        session.commit()
+    repository = VideoRepository(sql_client=test_sql_client, logger=Mock())
+
+    fields = repository.get_videos()[0].model_dump()
+
+    assert fields.get("discogs_track_id") == 7
+    assert fields.get("is_tune") is False

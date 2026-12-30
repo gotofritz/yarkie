@@ -11,6 +11,7 @@ Each task starts with failing tests for the scenarios it covers.
 - [x] 1.4 Print plain lines from `video search` when its output is not a terminal; verify with new cases in `test_search.py`, with the existing ones run as on a terminal
 
 - [x] 1.5 Leave deleted videos out of `VideoSearchService.search` unless asked for; verify with `test_video_search_service.py`, `test_search.py` and `test_convert.py`
+- [x] 1.6 Add `--full/--no-full` to `video search`; verify with `test_search.py`, and with a test that no column of the table is missing
 
 ## 2. Choose the videos
 

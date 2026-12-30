@@ -81,6 +81,15 @@ The default is in the service, so `video search` and the title search of `conver
 `get_videos` in the repository still returns every video by default. A lookup by id in `convert`
 is not a search, so `video search --deleted 1 | video convert` works.
 
+### `--full` reads a `VideoRow`
+
+`Video` has no `discogs_track_id` or `is_tune`. Adding them there would be a trap: `add_video` and
+the sync write a `Video` back whole, and would reset both. `get_videos` therefore returns a
+subclass, `VideoRow`, that has them.
+
+In a pipe the fields are separated by tabs, with the id first, so `convert` can still read them.
+JSON would be easier to read for other tools, but `convert` would have to know both forms.
+
 ### Match titles in Python
 
 SQLite's `LIKE` and `lower()` ignore case only for ASCII letters, so `ÉTUDE` would not find

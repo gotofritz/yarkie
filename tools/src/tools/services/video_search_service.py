@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from tools.data_access.video_repository import VideoRepository
-from tools.models.models import Video
+from tools.models.models import Video, VideoRow
 
 
 @dataclass
@@ -32,7 +32,7 @@ class VideoSearchService:
         downloaded: bool | None = None,
         deleted: bool = False,
         limit: int | None = None,
-    ) -> list[Video]:
+    ) -> list[VideoRow]:
         """Return the videos that match every filter; deleted ones only if asked for."""
         return self.video_repository.get_videos(
             video_id=video_id,

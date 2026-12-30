@@ -6,7 +6,27 @@ import click
 
 from tools.app_context import AppContext
 from tools.commands.helpers import output_is_terminal
+from tools.models.models import VideoRow
 from tools.services.video_search_service import create_video_search_service
+
+# In the order of the database columns
+ROW_FIELDS = (
+    "id",
+    "title",
+    "description",
+    "uploader",
+    "duration",
+    "upload_date",
+    "width",
+    "height",
+    "video_file",
+    "thumbnail",
+    "deleted",
+    "discogs_track_id",
+    "last_updated",
+    "downloaded",
+    "is_tune",
+)
 
 
 @click.command()
@@ -34,6 +54,12 @@ from tools.services.video_search_service import create_video_search_service
     type=int,
     help="Maximum number of videos to return.",
 )
+@click.option(
+    "--full/--no-full",
+    default=False,
+    show_default=True,
+    help="Show every field of each video, including video_file.",
+)
 @click.pass_context
 def search(
     ctx: click.Context,
@@ -43,10 +69,12 @@ def search(
     downloaded: str | None = None,
     deleted: str = "0",
     limit: int | None = None,
+    full: bool = False,
 ) -> None:
     """Search for videos with optional filters.
 
-    When the output is piped, each video is one line: its id, a tab and its title.
+    When the output is piped, each video is one line: its id, a tab and its title,
+    or with --full every field, separated by tabs.
 
     Examples:
 
@@ -72,6 +100,7 @@ def search(
         downloaded: Filter by downloaded status (0 or 1).
         deleted: Filter by deleted status (0 or 1).
         limit: Maximum number of videos to return.
+        full: Show every field of each video.
     """
     app_context: AppContext = ctx.obj
 
@@ -94,13 +123,20 @@ def search(
         return
 
     if piped:
+        fields = ROW_FIELDS if full else ("id", "title")
         for video in videos:
-            # A tab or line break in the title would break up the line
-            title = re.sub(r"[\t\n\v\f\r\x85\u2028\u2029]", " ", video.title)
-            click.echo(f"{video.id}\t{title}")
+            click.echo("\t".join(_on_one_line(_field(video, name)) for name in fields))
         return
 
     click.echo(f"Found {len(videos)} video(s):\n")
+    if full:
+        for video in videos:
+            for name in ROW_FIELDS:
+                value = _field(video, name).replace("\n", "\n    ")
+                click.echo(f"{name}: {value}".rstrip())
+            click.echo()
+        return
+
     for video in videos:
         status_flags = []
         if video.downloaded:
@@ -110,3 +146,16 @@ def search(
         status = f" [{', '.join(status_flags)}]" if status_flags else ""
 
         click.echo(f"  {video.id}: {video.title}{status}")
+
+
+def _field(video: VideoRow, name: str) -> str:
+    """Return a field as text: nothing if it has no value, and 1 or 0 for yes or no."""
+    value = getattr(video, name)
+    if value is None:
+        return ""
+    return str(int(value) if isinstance(value, bool) else value)
+
+
+def _on_one_line(text: str) -> str:
+    """Replace the tabs and line breaks, which would break up the line."""
+    return re.sub(r"[\t\n\v\f\r\x85\u2028\u2029]", " ", text)

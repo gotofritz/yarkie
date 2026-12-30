@@ -20,7 +20,7 @@ from tools.config.app_config import YarkieSettings
 from tools.data_access.base_repository import BaseRepository
 from tools.data_access.sql_client import SQLClient
 from tools.models.fakes import FakeVideoFactory
-from tools.models.models import DeletedYoutubeObj, Video, YoutubeObj, last_updated_factory
+from tools.models.models import DeletedYoutubeObj, Video, VideoRow, YoutubeObj, last_updated_factory
 from tools.orm.schema import PlaylistEntriesTable, VideosTable
 
 
@@ -440,7 +440,7 @@ class VideoRepository(BaseRepository):
         downloaded: Optional[bool] = None,
         deleted: Optional[bool] = None,
         limit: Optional[int] = None,
-    ) -> list[Video]:
+    ) -> list[VideoRow]:
         """Get videos from the database with optional filters.
 
         Parameters
@@ -458,8 +458,8 @@ class VideoRepository(BaseRepository):
 
         Returns
         -------
-        list[Video]
-            A list of Video objects matching the filters.
+        list[VideoRow]
+            A list of VideoRow objects matching the filters.
         """
         try:
             with Session(self.sql_client.engine) as session:
@@ -482,7 +482,7 @@ class VideoRepository(BaseRepository):
                     stmt = stmt.limit(limit)
 
                 result = session.execute(stmt)
-                video_list = [Video.model_validate(row[0].__dict__) for row in result.fetchall()]
+                video_list = [VideoRow.model_validate(row[0].__dict__) for row in result.fetchall()]
                 if titles:
                     # SQLite ignores case only for ASCII letters
                     video_list = [v for v in video_list if v.title_contains(titles)]

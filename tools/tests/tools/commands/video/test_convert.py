@@ -199,7 +199,9 @@ def test_convert_id_without_file_is_an_error(convert, library) -> None:
     assert "no file on disk" in result.stderr
 
 
-@pytest.mark.parametrize("line", ["abc\tSo What\n", "abc\n", "\nabc\tSo What"])
+@pytest.mark.parametrize(
+    "line", ["abc\tSo What\n", "abc\n", "\nabc\tSo What", "abc\tSo What\t\t9.5\t/a.mp4\n"]
+)
 def test_convert_one_piped_video_converts_it(convert, library, line: str) -> None:
     """Should read the id, with or without a title after it."""
     library("abc", "So What")
