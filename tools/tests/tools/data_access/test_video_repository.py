@@ -2,6 +2,7 @@
 
 from unittest.mock import Mock
 
+import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -638,3 +639,79 @@ def test_create_video_repository_creates_repository_without_optional_params(
     assert isinstance(repository, VideoRepository)
     assert repository.sql_client == test_sql_client
     assert repository.logger is not None  # default logger
+
+
+def test_get_videos_id_returns_only_that_video(db_with_videos: SQLClient) -> None:
+    """Should match the id exactly."""
+    repository = VideoRepository(sql_client=db_with_videos, logger=Mock())
+
+    assert [v.id for v in repository.get_videos(video_id="video1")] == ["video1"]
+    assert repository.get_videos(video_id="VIDEO1") == []
+    assert repository.get_videos(video_id="video") == []
+
+
+@pytest.fixture
+def db_with_titles(test_sql_client: SQLClient) -> SQLClient:
+    """Create a database whose titles are awkward to match."""
+    titles = {
+        "a": "Blue in Green",
+        "b": "Miles Davis live 1959",
+        "c": "Miles Davis",
+        "d": "100% live",
+        "e": "100 live",
+        "f": "Étude no. 1",
+    }
+    with Session(test_sql_client.engine) as session:
+        for video_id, title in titles.items():
+            session.add(VideosTable(id=video_id, title=title, downloaded=video_id != "b"))
+        session.commit()
+    return test_sql_client
+
+
+@pytest.mark.parametrize(
+    ("titles", "expected"),
+    [
+        (["blue"], ["a"]),
+        (["ÉTUDE"], ["f"]),
+        (["100%"], ["d"]),
+        (["miles", "LIVE"], ["b"]),
+        (["miles", "blue"], []),
+        ([], ["a", "b", "c", "d", "e", "f"]),
+    ],
+)
+def test_get_videos_titles_returns_videos_with_every_text(
+    db_with_titles: SQLClient, titles: list[str], expected: list[str]
+) -> None:
+    """Should match every text literally, in any case."""
+    repository = VideoRepository(sql_client=db_with_titles, logger=Mock())
+
+    assert [v.id for v in repository.get_videos(titles=titles)] == expected
+
+
+def test_get_videos_title_and_downloaded_returns_videos_that_match_both(
+    db_with_titles: SQLClient,
+) -> None:
+    """Should combine the title with the other filters."""
+    repository = VideoRepository(sql_client=db_with_titles, logger=Mock())
+
+    assert [v.id for v in repository.get_videos(titles=["miles"], downloaded=True)] == ["c"]
+
+
+def test_get_videos_title_and_limit_applies_limit_last(db_with_titles: SQLClient) -> None:
+    """Should count only matching titles towards the limit."""
+    repository = VideoRepository(sql_client=db_with_titles, logger=Mock())
+
+    assert [v.id for v in repository.get_videos(titles=["live"], limit=2)] == ["b", "d"]
+
+
+def test_get_videos_returns_every_column(test_sql_client: SQLClient) -> None:
+    """Should include the columns that a Video does not have."""
+    with Session(test_sql_client.engine) as session:
+        session.add(VideosTable(id="a", title="A", discogs_track_id=7, is_tune=False))
+        session.commit()
+    repository = VideoRepository(sql_client=test_sql_client, logger=Mock())
+
+    fields = repository.get_videos()[0].model_dump()
+
+    assert fields.get("discogs_track_id") == 7
+    assert fields.get("is_tune") is False

@@ -1,5 +1,6 @@
 """Provide Pydantic models for DB table structure."""
 
+from collections.abc import Iterable
 from datetime import datetime
 from typing import Callable, Optional, TypeAlias
 
@@ -75,6 +76,22 @@ class Video(BaseModel, extra="ignore"):
     deleted: bool = False
     downloaded: bool = False
     last_updated: datetime = Field(default_factory=datetime.now)
+
+    def title_contains(self, texts: Iterable[str]) -> bool:
+        """Tell whether the title contains every one of the texts, in any case."""
+        title = self.title.casefold()
+        return all(text.casefold() in title for text in texts)
+
+
+class VideoRow(Video):
+    """A video with the columns that only the database knows.
+
+    They are not in Video because a Video is written back to the database whole,
+    which would reset them.
+    """
+
+    discogs_track_id: int | None = None
+    is_tune: bool = True
 
 
 class DeletedYoutubeObj(BaseModel, extra="ignore"):

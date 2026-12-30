@@ -1,8 +1,17 @@
 """Tests for command helper functions."""
 
+import io
+import sys
 from unittest.mock import patch
 
-from tools.commands.helpers import prompt_numbered_choice
+import click
+import pytest
+
+from tools.commands.helpers import (
+    answers_from_terminal,
+    output_is_terminal,
+    prompt_numbered_choice,
+)
 
 
 def test_empty_list_returns_none():
@@ -228,3 +237,49 @@ def test_combined_flags_custom_and_quit():
     with patch("tools.commands.helpers.click.prompt", return_value="1"):
         result = prompt_numbered_choice(items, allow_custom=True, allow_quit=True)
     assert result == "apple"
+
+
+@pytest.mark.parametrize("is_terminal", [True, False])
+def test_output_is_terminal_follows_standard_output(is_terminal):
+    """Test telling a terminal from a pipe."""
+    with patch("tools.commands.helpers.sys.stdout") as stdout:
+        stdout.isatty.return_value = is_terminal
+
+        assert output_is_terminal() is is_terminal
+
+
+def test_answers_from_terminal_piped_input_reads_the_terminal(monkeypatch):
+    """Test that prompts read /dev/tty while standard input is a pipe."""
+    pipe = io.StringIO("from the pipe\n")
+    monkeypatch.setattr(sys, "stdin", pipe)
+
+    with patch("tools.commands.helpers.open", create=True) as mock_open:
+        mock_open.return_value = io.StringIO("from the user\n")
+        with answers_from_terminal(error="unused"):
+            assert input() == "from the user"
+
+    mock_open.assert_called_once_with("/dev/tty", encoding="utf-8")
+    assert sys.stdin is pipe
+
+
+def test_answers_from_terminal_input_is_terminal_keeps_it(monkeypatch):
+    """Test that a terminal on standard input is used as it is."""
+    terminal = io.StringIO()
+    monkeypatch.setattr(terminal, "isatty", lambda: True)
+    monkeypatch.setattr(sys, "stdin", terminal)
+
+    with patch("tools.commands.helpers.open", create=True) as mock_open:
+        with answers_from_terminal(error="unused"):
+            assert sys.stdin is terminal
+
+    mock_open.assert_not_called()
+
+
+def test_answers_from_terminal_no_terminal_stops_with_the_error(monkeypatch):
+    """Test that there is an error when nobody can answer."""
+    monkeypatch.setattr(sys, "stdin", io.StringIO())
+
+    with patch("tools.commands.helpers.open", create=True, side_effect=OSError):
+        with pytest.raises(click.ClickException, match="nobody to ask"):
+            with answers_from_terminal(error="nobody to ask"):
+                pass
