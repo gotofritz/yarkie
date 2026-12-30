@@ -4,10 +4,9 @@
 
 See proposal.md for the motivation. What shapes the approach:
 
-- `video` is a click group. An output path given straight after it would be read as the name of a
-  subcommand.
-- `VideoRepository.get_videos` cannot filter by title. `VideosTable.video_file` holds the path of
-  the downloaded file.
+- `video search` calls `VideoRepository.get_videos`, which filters by downloaded and deleted
+  status. It prints its results and asks nothing, so it can be used in a pipe.
+- `VideosTable.video_file` holds the path of the downloaded file. The file may since have gone.
 - `prompt_numbered_choice` in `commands/helpers.py` already prints a numbered list and accepts a
   number, free text or `q`.
 
@@ -15,43 +14,39 @@ See proposal.md for the motivation. What shapes the approach:
 
 **Goals:**
 
-- Finding and picking a video can move to a command of its own without changing its code.
+- `search` and `convert` find videos with the same code, so they cannot disagree on what matches.
 
 **Non-Goals:**
 
-- Adding that command, or changing `video search`.
+- Making `video search` interactive, or changing how it prints its results.
 
 ## Decisions
 
-### Keep selection and conversion apart
+### One search, used by both commands
 
 ```
-commands/video/convert.py ----> commands/video/picker.py ----> VideoSearchService
-          |                     (list, prompt, narrow)         (id, then title)
-          |                                                           |
-          +-------------------> VideoConversionService         VideoRepository
-                                (ffmpeg)                       (title query)
+commands/video/search.py ------------------+
+                                           v
+commands/video/convert.py --> picker.py --> VideoSearchService --> VideoRepository.get_videos
+          |                   (list, prompt, narrow)                (new: id and title filters)
+          |
+          +-----------------> VideoConversionService --> ffmpeg
 ```
 
-`VideoSearchService` finds videos and does not prompt. `picker.py` prompts and returns a `Video`
-or nothing. Neither knows about ffmpeg, so a later search command can call either one.
-`VideoConversionService` takes a source path and an output path, and knows nothing about searching.
+`get_videos` gets the id and title filters. `VideoSearchService` calls it for `video search`, and
+adds what `convert` needs: id first, then title, and only files on disk. `video search` moves to
+the service because commands should not call repositories.
 
-Alternative: extend `video search`. It prints and does not return a choice, and its filters serve
-another purpose.
+`picker.py` prompts and returns a `Video` or nothing. It knows nothing about ffmpeg, so another
+command can use it. `VideoConversionService` takes a source path and an output path, and knows
+nothing about searching.
 
-### Route `video -i` to a `convert` subcommand
-
-A small `click.Group` subclass puts `convert` in front of the arguments when they start with `-i`
-or `--input`. `tools video convert -i X Y` therefore works too, and gives the command its own help.
-
-Alternative: put the option and the output argument on the group. The argument would then swallow
-`search` and `delete`.
+Alternative: `convert` runs its own title query. Two queries could then drift apart.
 
 ### Match titles with `instr`
 
 SQLite's `LIKE` ignores the case of ASCII letters and gives `%` and `_` a meaning. `instr` does
-neither. There is one `instr` condition for each text entered.
+neither. There is one `instr` condition for each text.
 
 ### Ask ffmpeg whether it can write the format
 

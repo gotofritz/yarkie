@@ -4,27 +4,30 @@
 
 Downloaded videos are kept as MP4 files named after their YouTube id. To use one elsewhere, for
 example as an MP3, you have to look up its id, find the file and run ffmpeg by hand.
+`video search` does not help with the first step: it cannot search by id or title.
 
 ## What Changes
 
-- Add `tools video -i X Y.{ext}`: convert the downloaded video X with ffmpeg and write it to the
-  path Y, in the format its extension names.
-- X is a video id, or a case-sensitive piece of the title. If several titles match, the command
-  lists up to nine and asks which one; typing more text narrows the list.
+- Add `--id` and `--title` to `tools video search`. `--title` is case-sensitive and can be given
+  more than once to narrow the results.
+- Add `tools video convert -i X Y.{ext}`: convert the downloaded video X with ffmpeg and write it
+  to the path Y, in the format its extension names.
+- X is a video id, or a piece of the title. `convert` finds it with the same search as
+  `video search`. If several videos match, it lists up to nine and asks which one; typing more
+  text narrows the list.
 - Stop with an error message if ffmpeg cannot write the format.
-- Finding and picking a video is a capability of its own, so that it can later become a separate
-  command.
 - Set up OpenSpec in this repository (`openspec/`). This is its first change.
 
-Out of scope: the separate search command, converting several videos at once, choosing codecs or
-quality, and recording converted files in the database.
+Out of scope: converting several videos at once, choosing codecs or quality, and recording
+converted files in the database.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `video-selection`: find one downloaded video by id or by title, asking when several match.
-- `video-conversion`: convert a downloaded video to another file format.
+- `video-search`: find videos in the library by id and title. It covers only what this change adds
+  to `video search`, not the filters that are there already.
+- `video-conversion`: pick a downloaded video and convert it to another file format.
 
 ### Modified Capabilities
 
@@ -32,7 +35,7 @@ None.
 
 ## Impact
 
-- `tools/src/tools/commands/video/`: a new command, and `-i` on the `video` group. `video search`
-  and `video delete` do not change.
-- A new title query in the video repository, and two new services. No database migration.
-- ffmpeg must be on the `PATH`. No new Python dependency.
+- `tools/src/tools/commands/video/`: two new options on `search`, and a new `convert` command.
+  `video delete` does not change, nor does `video search` without the new options.
+- `VideoRepository.get_videos` gets id and title filters. Two new services. No database migration.
+- ffmpeg must be on the `PATH` for `convert`. No new Python dependency.
