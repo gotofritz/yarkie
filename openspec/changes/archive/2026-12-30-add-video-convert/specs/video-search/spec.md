@@ -57,14 +57,14 @@ other options.
 
 ### Requirement: Leave out deleted videos
 The system SHALL leave out videos that are marked as deleted, whatever the other options, unless
-the user gives `--deleted 1`, which lists only deleted videos.
+the user gives `--deleted`, which lists only deleted videos.
 
 #### Scenario: Deleted video matches
 - **WHEN** the user runs `tools video search` with an `--id` or `--title` that matches a deleted video
 - **THEN** that video is not listed
 
 #### Scenario: Deleted videos asked for
-- **WHEN** the user runs `tools video search --title Miles --deleted 1`
+- **WHEN** the user runs `tools video search --title Miles --deleted`
 - **THEN** only deleted videos whose title contains `Miles` are listed
 
 ### Requirement: Print plain lines to a pipe

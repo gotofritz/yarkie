@@ -10,8 +10,8 @@ example as an MP3, you have to look up its id, find the file and run ffmpeg by h
 
 - Add `--id` and `--title` to `tools video search`. `--title` ignores case and can be given more
   than once to narrow the results.
-- **BREAKING**: `video search` leaves out videos marked as deleted, unless `--deleted 1` asks for
-  them. Without `--deleted`, it used to list them too.
+- **BREAKING**: `video search` leaves out videos marked as deleted, unless `--deleted` asks for
+  them. `--deleted` becomes a flag, `--deleted/--no-deleted`, and no longer takes `0` or `1`.
 - Add `--full` to `tools video search`, off by default: show every field of the database row,
   including the path of the file.
 - Add `tools video convert -i X Y.{ext}`: convert the downloaded video X with ffmpeg and write it

@@ -99,7 +99,7 @@ tools video search --id yv3dtaM_x3U
 tools video search --title miles --title live --downloaded 1
 ```
 
-It leaves out videos marked as deleted. `--deleted 1` lists only those.
+It leaves out videos marked as deleted. `--deleted` lists only those.
 
 `--full` shows every field of each video, including `video_file`, the path of its file.
 

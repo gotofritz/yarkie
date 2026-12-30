@@ -79,7 +79,7 @@ command again after a failure.
 
 The default is in the service, so `video search` and the title search of `convert` share it.
 `get_videos` in the repository still returns every video by default. A lookup by id in `convert`
-is not a search, so `video search --deleted 1 | video convert` works.
+is not a search, so `video search --deleted | video convert` works.
 
 ### `--full` reads a `VideoRow`
 

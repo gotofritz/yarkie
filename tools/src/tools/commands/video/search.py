@@ -43,11 +43,10 @@ ROW_FIELDS = (
     help="Filter by downloaded status (0=not downloaded, 1=downloaded).",
 )
 @click.option(
-    "--deleted",
-    type=click.Choice(["0", "1"], case_sensitive=False),
-    default="0",
+    "--deleted/--no-deleted",
+    default=False,
     show_default=True,
-    help="Filter by deleted status (0=not deleted, 1=deleted).",
+    help="Find only videos marked as deleted, or leave them out.",
 )
 @click.option(
     "--limit",
@@ -67,7 +66,7 @@ def search(
     video_id: str | None = None,
     titles: tuple[str, ...] = (),
     downloaded: str | None = None,
-    deleted: str = "0",
+    deleted: bool = False,
     limit: int | None = None,
     full: bool = False,
 ) -> None:
@@ -82,7 +81,7 @@ def search(
         tools video search --downloaded 0
 
         # Find deleted videos
-        tools video search --deleted 1
+        tools video search --deleted
 
         # Find first 10 non-downloaded videos
         tools video search --downloaded 0 --limit 10
@@ -98,7 +97,7 @@ def search(
         video_id: Find the video with exactly this id.
         titles: Texts that the title must all contain.
         downloaded: Filter by downloaded status (0 or 1).
-        deleted: Filter by deleted status (0 or 1).
+        deleted: Find only deleted videos, instead of leaving them out.
         limit: Maximum number of videos to return.
         full: Show every field of each video.
     """
@@ -112,7 +111,7 @@ def search(
         video_id=video_id,
         titles=titles,
         downloaded=downloaded_bool,
-        deleted=deleted == "1",
+        deleted=deleted,
         limit=limit,
     )
 

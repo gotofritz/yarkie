@@ -106,7 +106,7 @@ def test_search_deleted_videos(runner, faker):
         video = Video(id=faker.uuid4(), title=faker.sentence(), downloaded=False, deleted=True)
         mock_repository.get_videos.return_value = [video]
 
-        result = runner.invoke(cli, ["video", "search", "--deleted", "1"])
+        result = runner.invoke(cli, ["video", "search", "--deleted"])
 
         assert result.exit_code == 0
         assert "Found 1 video(s)" in result.output
@@ -148,7 +148,7 @@ def test_search_combined_filters(runner, faker):
         mock_repository.get_videos.return_value = videos
 
         result = runner.invoke(
-            cli, ["video", "search", "--downloaded", "0", "--deleted", "0", "--limit", "2"]
+            cli, ["video", "search", "--downloaded", "0", "--no-deleted", "--limit", "2"]
         )
 
         assert result.exit_code == 0
