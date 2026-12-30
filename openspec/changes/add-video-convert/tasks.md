@@ -4,7 +4,7 @@ Each task starts with failing tests for the scenarios it covers.
 
 ## 1. Search by id and title
 
-- [ ] 1.1 Add id and title filters to `VideoRepository.get_videos` (exact id; every title text, literal and case-sensitive; limit applied last); verify with tests in `test_video_repository.py` on a temporary database
+- [ ] 1.1 Add id and title filters to `VideoRepository.get_videos` (exact id; every title text, literal and ignoring case, accented letters too; limit applied last); verify with tests in `test_video_repository.py` on a temporary database
 - [ ] 1.2 Add `VideoSearchService` and its factory, and make `video search` use it; verify with `test_video_search_service.py` and the existing cases in `test_search.py`
 - [ ] 1.3 Add `--id` and a repeatable `--title` to `video search`, with examples in its help; verify that `test_search.py` covers every `video-search` scenario
 

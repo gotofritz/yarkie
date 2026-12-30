@@ -21,11 +21,15 @@ id.
 
 ### Requirement: Search by title
 The system SHALL accept `--title` on `tools video search` and list only videos whose title
-contains that text, matched literally and case-sensitively.
+contains that text, matched literally and ignoring case.
 
 #### Scenario: Case differs
-- **WHEN** the text is `blue` and the only similar title is `Blue in Green`
-- **THEN** that video is not listed
+- **WHEN** the text is `blue` and a title is `Blue in Green`
+- **THEN** that video is listed
+
+#### Scenario: Case differs in an accented letter
+- **WHEN** the text is `ÉTUDE` and a title is `Étude no. 1`
+- **THEN** that video is listed
 
 #### Scenario: Text has wildcard characters
 - **WHEN** the text is `100%`

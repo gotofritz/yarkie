@@ -8,8 +8,8 @@ example as an MP3, you have to look up its id, find the file and run ffmpeg by h
 
 ## What Changes
 
-- Add `--id` and `--title` to `tools video search`. `--title` is case-sensitive and can be given
-  more than once to narrow the results.
+- Add `--id` and `--title` to `tools video search`. `--title` ignores case and can be given more
+  than once to narrow the results.
 - Add `tools video convert -i X Y.{ext}`: convert the downloaded video X with ffmpeg and write it
   to the path Y, in the format its extension names.
 - X is a video id, or a piece of the title. `convert` finds it with the same search as

@@ -75,10 +75,14 @@ ffmpeg gets no standard input, so that it cannot swallow either.
 A question for each file would interrupt a long run. Skipping also makes it cheap to run the same
 command again after a failure.
 
-### Match titles with `instr`
+### Match titles in Python
 
-SQLite's `LIKE` ignores the case of ASCII letters and gives `%` and `_` a meaning. `instr` does
-neither. There is one `instr` condition for each text.
+SQLite's `LIKE` and `lower()` ignore case only for ASCII letters, so `ÉTUDE` would not find
+`Étude`. `get_videos` therefore compares titles in Python with `str.casefold`, after the other
+filters, and applies the limit last. The library holds one person's videos, so reading the titles
+is cheap. The picker narrows its list with the same function.
+
+Alternative: register a Python function with SQLite. It does the same work with more code.
 
 ### Ask ffmpeg whether it can write the format
 
