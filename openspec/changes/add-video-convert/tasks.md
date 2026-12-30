@@ -17,9 +17,9 @@ Each task starts with failing tests for the scenarios it covers.
 
 ## 3. Convert them
 
-- [ ] 3.1 Add `VideoConversionService` (ffmpeg present, format check, temporary file, rename) and its factory; verify with `test_video_conversion_service.py`, with ffmpeg mocked
+- [x] 3.1 Add `VideoConversionService` (ffmpeg present, format check, temporary file, rename) and its factory; verify with `test_video_conversion_service.py`, with ffmpeg mocked
 - [ ] 3.2 Add `video convert` for one video, from `-i` or a pipe (overwrite prompt, error messages); verify with `test_convert.py`
-- [ ] 3.3 Add `commands/video/output_names.py` (placeholders, safe names, length, clashes); verify with `test_output_names.py`
+- [x] 3.3 Add `commands/video/output_names.py` (placeholders, safe names, length, clashes); verify with `test_output_names.py`
 - [ ] 3.4 Convert every video when the path has a placeholder (skip existing files, carry on after a failure, exit status); verify with `test_convert.py`
 - [ ] 3.5 Describe `video convert`, the pipe and the new `video search` options in `tools/README.md`; verify that the documented commands run as written
 
