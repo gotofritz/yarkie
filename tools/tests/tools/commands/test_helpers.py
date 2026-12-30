@@ -2,7 +2,9 @@
 
 from unittest.mock import patch
 
-from tools.commands.helpers import prompt_numbered_choice
+import pytest
+
+from tools.commands.helpers import output_is_terminal, prompt_numbered_choice
 
 
 def test_empty_list_returns_none():
@@ -228,3 +230,12 @@ def test_combined_flags_custom_and_quit():
     with patch("tools.commands.helpers.click.prompt", return_value="1"):
         result = prompt_numbered_choice(items, allow_custom=True, allow_quit=True)
     assert result == "apple"
+
+
+@pytest.mark.parametrize("is_terminal", [True, False])
+def test_output_is_terminal_follows_standard_output(is_terminal):
+    """Test telling a terminal from a pipe."""
+    with patch("tools.commands.helpers.sys.stdout") as stdout:
+        stdout.isatty.return_value = is_terminal
+
+        assert output_is_terminal() is is_terminal

@@ -4,12 +4,18 @@ Common helper functions for CLI commands.
 This module provides utilities for reducing boilerplate in interactive commands.
 """
 
+import sys
 from collections.abc import Callable
 from typing import TypeVar
 
 import click
 
 T = TypeVar("T")
+
+
+def output_is_terminal() -> bool:
+    """Tell whether standard output is a terminal, and not a pipe or a file."""
+    return sys.stdout.isatty()
 
 
 def prompt_numbered_choice(

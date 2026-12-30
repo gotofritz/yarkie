@@ -435,6 +435,8 @@ class VideoRepository(BaseRepository):
     def get_videos(
         self,
         *,
+        video_id: Optional[str] = None,
+        titles: Sequence[str] = (),
         downloaded: Optional[bool] = None,
         deleted: Optional[bool] = None,
         limit: Optional[int] = None,
@@ -443,6 +445,10 @@ class VideoRepository(BaseRepository):
 
         Parameters
         ----------
+        video_id : Optional[str], optional
+            Return only the video with exactly this id, by default None.
+        titles : Sequence[str], optional
+            Texts that the title must all contain, in any case, by default none.
         downloaded : Optional[bool], optional
             Filter by downloaded status, by default None.
         deleted : Optional[bool], optional
@@ -461,6 +467,8 @@ class VideoRepository(BaseRepository):
 
                 # Apply filters
                 conditions = []
+                if video_id is not None:
+                    conditions.append(VideosTable.id == video_id)
                 if downloaded is not None:
                     conditions.append(VideosTable.downloaded.is_(downloaded))
                 if deleted is not None:
@@ -469,13 +477,19 @@ class VideoRepository(BaseRepository):
                 if conditions:
                     stmt = stmt.where(and_(*conditions))
 
-                if limit:
+                # Titles are matched below, so the limit has to wait for them
+                if limit and not titles:
                     stmt = stmt.limit(limit)
 
                 result = session.execute(stmt)
                 video_list = [Video.model_validate(row[0].__dict__) for row in result.fetchall()]
+                if titles:
+                    # SQLite ignores case only for ASCII letters
+                    video_list = [v for v in video_list if v.title_contains(titles)]
+                    video_list = video_list[: limit or None]
                 self.logger.info(
                     f"Found {len(video_list)} video(s) with filters: "
+                    f"video_id={video_id}, titles={list(titles)}, "
                     f"downloaded={downloaded}, deleted={deleted}"
                 )
                 return video_list

@@ -2,8 +2,22 @@
 
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from tools.cli import cli
 from tools.models.models import Video
+
+
+@pytest.fixture(autouse=True)
+def on_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Show results as on a terminal, which click's test runner is not."""
+    monkeypatch.setattr("tools.commands.video.search.output_is_terminal", lambda: True)
+
+
+@pytest.fixture
+def piped(monkeypatch: pytest.MonkeyPatch, on_terminal: None) -> None:
+    """Send the results to another command."""
+    monkeypatch.setattr("tools.commands.video.search.output_is_terminal", lambda: False)
 
 
 def test_help(runner):
@@ -37,7 +51,7 @@ def test_search_with_no_filters(runner, faker):
         assert videos[0].title in result.output
         assert videos[1].title in result.output
         mock_repository.get_videos.assert_called_once_with(
-            downloaded=None, deleted=None, limit=None
+            video_id=None, titles=(), downloaded=None, deleted=None, limit=None
         )
 
 
@@ -57,7 +71,7 @@ def test_search_downloaded_videos(runner, faker):
         assert video.title in result.output
         assert "[downloaded]" in result.output
         mock_repository.get_videos.assert_called_once_with(
-            downloaded=True, deleted=None, limit=None
+            video_id=None, titles=(), downloaded=True, deleted=None, limit=None
         )
 
 
@@ -77,7 +91,7 @@ def test_search_not_downloaded_videos(runner, faker):
         assert video.title in result.output
         assert "[downloaded]" not in result.output
         mock_repository.get_videos.assert_called_once_with(
-            downloaded=False, deleted=None, limit=None
+            video_id=None, titles=(), downloaded=False, deleted=None, limit=None
         )
 
 
@@ -97,7 +111,7 @@ def test_search_deleted_videos(runner, faker):
         assert video.title in result.output
         assert "[deleted]" in result.output
         mock_repository.get_videos.assert_called_once_with(
-            downloaded=None, deleted=True, limit=None
+            video_id=None, titles=(), downloaded=None, deleted=True, limit=None
         )
 
 
@@ -114,7 +128,9 @@ def test_search_with_limit(runner, faker):
 
         assert result.exit_code == 0
         assert "Found 5 video(s)" in result.output
-        mock_repository.get_videos.assert_called_once_with(downloaded=None, deleted=None, limit=5)
+        mock_repository.get_videos.assert_called_once_with(
+            video_id=None, titles=(), downloaded=None, deleted=None, limit=5
+        )
 
 
 def test_search_combined_filters(runner, faker):
@@ -135,7 +151,9 @@ def test_search_combined_filters(runner, faker):
 
         assert result.exit_code == 0
         assert "Found 2 video(s)" in result.output
-        mock_repository.get_videos.assert_called_once_with(downloaded=False, deleted=False, limit=2)
+        mock_repository.get_videos.assert_called_once_with(
+            video_id=None, titles=(), downloaded=False, deleted=False, limit=2
+        )
 
 
 def test_search_no_results(runner):
@@ -150,7 +168,7 @@ def test_search_no_results(runner):
         assert result.exit_code == 0
         assert "No videos found matching the criteria" in result.output
         mock_repository.get_videos.assert_called_once_with(
-            downloaded=False, deleted=None, limit=None
+            video_id=None, titles=(), downloaded=False, deleted=None, limit=None
         )
 
 
@@ -169,3 +187,74 @@ def test_search_video_with_multiple_flags(runner, faker):
         assert "Found 1 video(s)" in result.output
         assert video.title in result.output
         assert "[downloaded, deleted]" in result.output
+
+
+def test_search_id_passes_the_id_on(runner):
+    """Test searching by id."""
+    with patch("tools.cli.create_video_repository") as mock_factory:
+        get_videos = mock_factory.return_value.get_videos
+        get_videos.return_value = [Video(id="yv3dtaM_x3U", title="So What")]
+
+        result = runner.invoke(cli, ["video", "search", "--id", "yv3dtaM_x3U"])
+
+        assert result.exit_code == 0
+        assert "yv3dtaM_x3U: So What" in result.output
+        get_videos.assert_called_once_with(
+            video_id="yv3dtaM_x3U", titles=(), downloaded=None, deleted=None, limit=None
+        )
+
+
+def test_search_unknown_id_says_nothing_was_found(runner):
+    """Test searching for an id that is not in the library."""
+    with patch("tools.cli.create_video_repository") as mock_factory:
+        mock_factory.return_value.get_videos.return_value = []
+
+        result = runner.invoke(cli, ["video", "search", "--id", "nope"])
+
+        assert result.exit_code == 0
+        assert "No videos found" in result.output
+
+
+def test_search_titles_combines_every_option(runner):
+    """Test repeating --title, along with the other filters."""
+    with patch("tools.cli.create_video_repository") as mock_factory:
+        get_videos = mock_factory.return_value.get_videos
+        get_videos.return_value = [Video(id="a", title="Miles live")]
+
+        result = runner.invoke(
+            cli,
+            "video search --title Miles --title live --downloaded 1 --limit 2".split(),
+        )
+
+        assert result.exit_code == 0
+        get_videos.assert_called_once_with(
+            video_id=None, titles=("Miles", "live"), downloaded=True, deleted=None, limit=2
+        )
+
+
+@pytest.mark.usefixtures("piped")
+def test_search_piped_prints_one_plain_line_per_video(runner):
+    """Test that a pipe gets an id, a tab and a title, and nothing else."""
+    with patch("tools.cli.create_video_repository") as mock_factory:
+        mock_factory.return_value.get_videos.return_value = [
+            Video(id="a", title="So What", downloaded=True),
+            Video(id="b", title="Two\tlines\nhere"),
+        ]
+
+        result = runner.invoke(cli, ["video", "search"])
+
+        assert result.exit_code == 0
+        assert result.stdout == "a\tSo What\nb\tTwo lines here\n"
+
+
+@pytest.mark.usefixtures("piped")
+def test_search_piped_no_results_leaves_the_pipe_empty(runner):
+    """Test that the message for no results does not go down the pipe."""
+    with patch("tools.cli.create_video_repository") as mock_factory:
+        mock_factory.return_value.get_videos.return_value = []
+
+        result = runner.invoke(cli, ["video", "search"])
+
+        assert result.exit_code == 0
+        assert result.stdout == ""
+        assert "No videos found" in result.stderr
