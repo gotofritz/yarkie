@@ -75,6 +75,12 @@ ffmpeg gets no standard input, so that it cannot swallow either.
 A question for each file would interrupt a long run. Skipping also makes it cheap to run the same
 command again after a failure.
 
+### `VideoSearchService.search` leaves out deleted videos
+
+The default is in the service, so `video search` and the title search of `convert` share it.
+`get_videos` in the repository still returns every video by default. A lookup by id in `convert`
+is not a search, so `video search --deleted 1 | video convert` works.
+
 ### Match titles in Python
 
 SQLite's `LIKE` and `lower()` ignore case only for ASCII letters, so `ÉTUDE` would not find

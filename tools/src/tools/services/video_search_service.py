@@ -30,10 +30,10 @@ class VideoSearchService:
         video_id: str | None = None,
         titles: Sequence[str] = (),
         downloaded: bool | None = None,
-        deleted: bool | None = None,
+        deleted: bool = False,
         limit: int | None = None,
     ) -> list[Video]:
-        """Return the videos that match every filter given."""
+        """Return the videos that match every filter; deleted ones only if asked for."""
         return self.video_repository.get_videos(
             video_id=video_id,
             titles=titles,

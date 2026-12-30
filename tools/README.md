@@ -99,6 +99,8 @@ tools video search --id yv3dtaM_x3U
 tools video search --title miles --title live --downloaded 1
 ```
 
+It leaves out videos marked as deleted. `--deleted 1` lists only those.
+
 When you pipe its output, each video is one line: its id, a tab and its title.
 
 ### Convert videos

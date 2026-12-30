@@ -53,7 +53,19 @@ other options.
 
 #### Scenario: No new options
 - **WHEN** the user runs `tools video search` without `--id` or `--title`
-- **THEN** it lists the same videos as before this change
+- **THEN** it lists every video that is not marked as deleted
+
+### Requirement: Leave out deleted videos
+The system SHALL leave out videos that are marked as deleted, whatever the other options, unless
+the user gives `--deleted 1`, which lists only deleted videos.
+
+#### Scenario: Deleted video matches
+- **WHEN** the user runs `tools video search` with an `--id` or `--title` that matches a deleted video
+- **THEN** that video is not listed
+
+#### Scenario: Deleted videos asked for
+- **WHEN** the user runs `tools video search --title Miles --deleted 1`
+- **THEN** only deleted videos whose title contains `Miles` are listed
 
 ### Requirement: Print plain lines to a pipe
 When its output is not a terminal, `tools video search` SHALL print one line per video, with the

@@ -51,7 +51,7 @@ def test_search_with_no_filters(runner, faker):
         assert videos[0].title in result.output
         assert videos[1].title in result.output
         mock_repository.get_videos.assert_called_once_with(
-            video_id=None, titles=(), downloaded=None, deleted=None, limit=None
+            video_id=None, titles=(), downloaded=None, deleted=False, limit=None
         )
 
 
@@ -71,7 +71,7 @@ def test_search_downloaded_videos(runner, faker):
         assert video.title in result.output
         assert "[downloaded]" in result.output
         mock_repository.get_videos.assert_called_once_with(
-            video_id=None, titles=(), downloaded=True, deleted=None, limit=None
+            video_id=None, titles=(), downloaded=True, deleted=False, limit=None
         )
 
 
@@ -91,7 +91,7 @@ def test_search_not_downloaded_videos(runner, faker):
         assert video.title in result.output
         assert "[downloaded]" not in result.output
         mock_repository.get_videos.assert_called_once_with(
-            video_id=None, titles=(), downloaded=False, deleted=None, limit=None
+            video_id=None, titles=(), downloaded=False, deleted=False, limit=None
         )
 
 
@@ -129,7 +129,7 @@ def test_search_with_limit(runner, faker):
         assert result.exit_code == 0
         assert "Found 5 video(s)" in result.output
         mock_repository.get_videos.assert_called_once_with(
-            video_id=None, titles=(), downloaded=None, deleted=None, limit=5
+            video_id=None, titles=(), downloaded=None, deleted=False, limit=5
         )
 
 
@@ -168,7 +168,7 @@ def test_search_no_results(runner):
         assert result.exit_code == 0
         assert "No videos found matching the criteria" in result.output
         mock_repository.get_videos.assert_called_once_with(
-            video_id=None, titles=(), downloaded=False, deleted=None, limit=None
+            video_id=None, titles=(), downloaded=False, deleted=False, limit=None
         )
 
 
@@ -200,7 +200,7 @@ def test_search_id_passes_the_id_on(runner):
         assert result.exit_code == 0
         assert "yv3dtaM_x3U: So What" in result.output
         get_videos.assert_called_once_with(
-            video_id="yv3dtaM_x3U", titles=(), downloaded=None, deleted=None, limit=None
+            video_id="yv3dtaM_x3U", titles=(), downloaded=None, deleted=False, limit=None
         )
 
 
@@ -228,7 +228,7 @@ def test_search_titles_combines_every_option(runner):
 
         assert result.exit_code == 0
         get_videos.assert_called_once_with(
-            video_id=None, titles=("Miles", "live"), downloaded=True, deleted=None, limit=2
+            video_id=None, titles=("Miles", "live"), downloaded=True, deleted=False, limit=2
         )
 
 

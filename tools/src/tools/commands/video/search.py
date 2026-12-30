@@ -25,6 +25,8 @@ from tools.services.video_search_service import create_video_search_service
 @click.option(
     "--deleted",
     type=click.Choice(["0", "1"], case_sensitive=False),
+    default="0",
+    show_default=True,
     help="Filter by deleted status (0=not deleted, 1=deleted).",
 )
 @click.option(
@@ -39,7 +41,7 @@ def search(
     video_id: str | None = None,
     titles: tuple[str, ...] = (),
     downloaded: str | None = None,
-    deleted: str | None = None,
+    deleted: str = "0",
     limit: int | None = None,
 ) -> None:
     """Search for videos with optional filters.
@@ -75,14 +77,13 @@ def search(
 
     # Convert string options to boolean
     downloaded_bool = None if downloaded is None else (downloaded == "1")
-    deleted_bool = None if deleted is None else (deleted == "1")
 
     service = create_video_search_service(video_repository=app_context.video_repository)
     videos = service.search(
         video_id=video_id,
         titles=titles,
         downloaded=downloaded_bool,
-        deleted=deleted_bool,
+        deleted=deleted == "1",
         limit=limit,
     )
 
