@@ -16,7 +16,7 @@ uv run tools --help      # the program, from the source
 ```
 
 It uses the database in `~/.yarkie`, which is your own. To try a change without touching it, point
-`HOME` at an empty folder, and [make a database there](user-guide.md#install):
+`HOME` at an empty folder. The first command makes a database there:
 
 ```bash
 HOME=/tmp/yarkie uv run tools video search
@@ -46,8 +46,17 @@ infra/           the repository's settings on GitHub, in Terraform
 How to test a command is in [tools/docs/testing-guide.md](../tools/docs/testing-guide.md).
 
 A change to the tables is a new migration in `tools/alembic/versions/`. The migrations start from a
-database that already has tables, so they cannot build an empty one
-([#117](https://github.com/gotofritz/yarkie/issues/117)).
+database that already has tables, so they do not build a new one. The program makes that from
+`orm/schema.py`, and marks it with `LATEST_MIGRATION` from the same file: set that to the id of your
+migration.
+
+A database made by hand, with the script that was in the user guide, has no such mark, and
+migrations fail on it. To mark it, set `sqlalchemy.url` in `tools/alembic.ini` to its path, and run
+this in `tools/` before you add a migration:
+
+```bash
+uv run alembic stamp 82a71c181aee
+```
 
 ## Checks
 

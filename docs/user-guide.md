@@ -22,35 +22,18 @@ You need:
 
 - [uv](https://docs.astral.sh/uv/), which brings the right Python (3.13 or newer)
 - [ffmpeg](https://ffmpeg.org) on your `PATH`, to put downloads together and to convert them
-- [Node.js](https://nodejs.org) at `/opt/homebrew/bin/node`, which is where Homebrew puts it on a
-  Mac with Apple silicon. yt-dlp uses it, and the path cannot be changed yet
+- [Node.js](https://nodejs.org) 22 or newer on your `PATH`, which yt-dlp uses to download
 
 ```bash
 git clone https://github.com/gotofritz/yarkie.git
 cd yarkie/tools
-uv tool install --with faker --with polyfactory .
+uv tool install .
 tools --version
 ```
 
 If `tools` is not found, run `uv tool update-shell` and open a new terminal.
 
-The two `--with` are needed for now, and yarkie does not make its database yet either
-([#117](https://github.com/gotofritz/yarkie/issues/117)). Make an empty one once, in
-`yarkie/tools`:
-
-```bash
-uv run python - <<'PY'
-from sqlalchemy import create_engine
-from tools.config.app_config import YarkieSettings
-from tools.orm.schema import Base
-
-path = YarkieSettings().db_path
-path.parent.mkdir(parents=True, exist_ok=True)
-Base.metadata.create_all(create_engine(f"sqlite:///{path}"))
-PY
-```
-
-It adds the tables that are missing, and leaves the ones that are there alone.
+The first command you run makes the database, and prints where it is.
 
 ## First steps
 

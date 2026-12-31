@@ -62,6 +62,16 @@ def test_update_videos_validates_video_data(test_sql_client: SQLClient) -> None:
     assert "Invalid video data" in str(mock_logger.error.call_args[0][0])
 
 
+def test_update_videos_with_an_id_that_is_not_text_returns_zero(
+    test_sql_client: SQLClient,
+) -> None:
+    mock_logger = Mock()
+    repository = VideoRepository(sql_client=test_sql_client, logger=mock_logger)
+
+    assert repository.update_videos(video_data=[{"id": 1, "title": "Test"}]) == 0
+    assert "Invalid video data" in str(mock_logger.error.call_args[0][0])
+
+
 def test_update_videos_handles_database_error(test_sql_client: SQLClient) -> None:
     """Should handle database errors gracefully."""
     mock_logger = Mock()

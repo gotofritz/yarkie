@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, Mock, patch
 
 import pytest
+from yt_dlp import YoutubeDL
 
 from tools.helpers.youtube_downloader import MovePP, youtube_downloader
 
@@ -90,6 +91,30 @@ def test_youtube_downloader_handles_exception(
             logger=logger,
         )
         assert "Downloading failed" in caplog.text
+
+
+def test_youtube_downloader_finds_node_on_the_path(
+    file_repo_mock, video_repository_mock, mock_config, tmp_path, monkeypatch
+):
+    """Use the Node.js on the PATH, wherever it is."""
+    node = tmp_path / "node"
+    node.write_text("#!/bin/sh\necho v22.99.0\n")
+    node.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
+
+    with patch("tools.helpers.youtube_downloader.YoutubeDL") as ydl_class:
+        youtube_downloader(
+            keys=["video_id"],
+            file_repo=file_repo_mock,
+            video_repository=video_repository_mock,
+            config=mock_config,
+        )
+
+    # yt-dlp has no public way to say which Node.js it found
+    settings = {"js_runtimes": ydl_class.call_args.args[0]["js_runtimes"]}
+    found = YoutubeDL(settings)._js_runtimes["node"].info
+    assert found is not None
+    assert found.version == "22.99.0"
 
 
 def test_move_pp_run(file_repo_mock, video_repository_mock):

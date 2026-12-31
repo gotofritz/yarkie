@@ -8,9 +8,20 @@ from tools.config.app_config import YarkieSettings
 from tools.data_access.sql_client import SQLClient
 
 
+@pytest.fixture(autouse=True)
+def db_path(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Fixture to keep every test away from the user's own database."""
+    path = tmp_path_factory.mktemp("db") / "yarkie.db"
+    monkeypatch.setenv("DB_PATH", str(path))
+    return path
+
+
 @pytest.fixture()
-def runner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> CliRunner:
-    """Fixture to provide a Click test runner, working in an empty temporary folder."""
+def runner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, db_path: Path) -> CliRunner:
+    """Fixture to provide a Click test runner, with a database, in an empty temporary folder."""
+    client = SQLClient(db_url=db_path)
+    client.create_tables_if_empty()
+    client.engine.dispose()
     monkeypatch.chdir(tmp_path)
     return CliRunner()
 
