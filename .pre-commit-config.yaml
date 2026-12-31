@@ -1,3 +1,5 @@
+# JSON with comments, which check-json refuses.
+exclude: /\.vscode/.*\.json$
 repos:
   # frip:begin tooling/pre-commit
   # Checks for any language. The hooks that change line ends leave out files that
