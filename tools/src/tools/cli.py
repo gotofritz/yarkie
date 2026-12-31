@@ -3,6 +3,7 @@
 import logging
 
 import click
+from sqlalchemy.exc import SQLAlchemyError
 
 from tools.app_context import AppContext
 from tools.commands.db.main import db
@@ -33,6 +34,12 @@ def cli(
     config = YarkieSettings()
     logger = logging.getLogger(__name__)
     sql_client = create_sql_client(config=config, logger=logger)
+    ctx.call_on_close(sql_client.engine.dispose)
+    try:
+        if sql_client.create_tables_if_empty():
+            click.echo(f"Made a new database: {config.db_path}", err=True)
+    except (OSError, SQLAlchemyError) as e:
+        raise click.ClickException(f"Cannot open or make the database {config.db_path}: {e}") from e
 
     # Create domain-specific repositories
     playlist_repo = create_playlist_repository(sql_client=sql_client, logger=logger, config=config)

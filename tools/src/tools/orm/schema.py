@@ -5,6 +5,9 @@ from sqlalchemy import JSON, REAL, Boolean, ForeignKey, Integer, Text, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
+# The id of the last file in alembic/versions/. A new database is marked with it.
+LATEST_MIGRATION = "82a71c181aee"
+
 
 class Base(DeclarativeBase):
     pass

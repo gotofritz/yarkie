@@ -16,7 +16,8 @@ finds the music in them on Discogs. All of it is in `tools/`, a uv project of it
 ```
 tools/
   src/tools/
-    cli.py           makes the config, repositories and services, and puts them in AppContext
+    cli.py           makes the config, the database if there is none, repositories and services,
+                     and puts them in AppContext
     commands/        thin click commands: playlist, video, discogs, db
     services/        the rules: sync, archive, download, search, convert, Discogs search and matching
     data_access/     repositories over SQLAlchemy, files, and the YouTube client

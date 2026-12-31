@@ -19,7 +19,6 @@ from sqlalchemy.orm import Session
 from tools.config.app_config import YarkieSettings
 from tools.data_access.base_repository import BaseRepository
 from tools.data_access.sql_client import SQLClient
-from tools.models.fakes import FakeVideoFactory
 from tools.models.models import DeletedYoutubeObj, Video, VideoRow, YoutubeObj, last_updated_factory
 from tools.orm.schema import PlaylistEntriesTable, VideosTable
 
@@ -77,13 +76,9 @@ class VideoRepository(BaseRepository):
         if not video_data:
             return 0
 
-        # Validate the data by attempting to create Video instances.
-        # Use fake data to fill in missing fields for validation.
-        fake_video_data = FakeVideoFactory.build().model_dump(exclude={"id"})
-        try:
-            all(Video.model_validate(record | fake_video_data) for record in video_data)
-        except Exception as e:
-            self.logger.error(f"Invalid video data provided: {e}")
+        # Records can be partial, so only the id is sure to be there
+        if not all(isinstance(record.get("id"), str) for record in video_data):
+            self.logger.error("Invalid video data provided: every record needs an id that is text")
             return 0
 
         # Prepare records with defaults
