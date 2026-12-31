@@ -46,4 +46,5 @@ build-backend = "hatchling.build"
 packages = ["src/tools"]
 
 [tool.uv]
+exclude-newer = "7 days"
 exclude-newer-package = { "yt-dlp"= false }
