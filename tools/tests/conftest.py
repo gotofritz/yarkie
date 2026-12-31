@@ -27,7 +27,7 @@ def mock_config() -> YarkieSettings:
     config = MagicMock(spec=YarkieSettings)
     config.thumbnail_ext = "webp"
     config.video_ext = "mp4"
-    config.DEFAULT_DATA_ROOT = Path(".")
+    config.DEFAULT_DATA_ROOT = Path()
     config.download_path = "/tmp"
     config.db_path = Path(":memory:")
     return config

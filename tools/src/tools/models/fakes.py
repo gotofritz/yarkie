@@ -12,8 +12,7 @@ faker_instance = Faker()
 
 
 class FakePlaylistFactory(ModelFactory[Playlist]):
-    """
-    Factory class for Playlist instances with mock data.
+    """Factory class for Playlist instances with mock data.
 
     This class uses PolyFactory to generate instances of the Playlist model with
     fake data.
@@ -36,8 +35,7 @@ class FakePlaylistFactory(ModelFactory[Playlist]):
 
 
 class FakeVideoFactory(ModelFactory[Video]):
-    """
-    Factory class for Video instances with mock data.
+    """Factory class for Video instances with mock data.
 
     This class uses PolyFactory to generate instances of the Video model
     with fake data.
@@ -57,8 +55,7 @@ class FakeVideoFactory(ModelFactory[Video]):
 
 
 class FakeDeletedVideoFactory(ModelFactory[DeletedYoutubeObj]):
-    """
-    Factory class for Video instances with mock data.
+    """Factory class for Video instances with mock data.
 
     This class uses PolyFactory to generate instances of the
     DeletedVideo model with fake data.

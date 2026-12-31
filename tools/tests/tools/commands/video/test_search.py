@@ -225,7 +225,18 @@ def test_search_titles_combines_every_option(runner):
 
         result = runner.invoke(
             cli,
-            "video search --title Miles --title live --downloaded 1 --limit 2".split(),
+            [
+                "video",
+                "search",
+                "--title",
+                "Miles",
+                "--title",
+                "live",
+                "--downloaded",
+                "1",
+                "--limit",
+                "2",
+            ],
         )
 
         assert result.exit_code == 0

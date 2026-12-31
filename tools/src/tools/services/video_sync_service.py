@@ -6,7 +6,7 @@ including transaction management and deletion handling.
 """
 
 from logging import Logger, getLogger
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -17,8 +17,7 @@ from tools.models.models import DeletedYoutubeObj, Playlist, Video, YoutubeObj
 
 
 class VideoSyncService:
-    """
-    Service for orchestrating YouTube data synchronization.
+    """Service for orchestrating YouTube data synchronization.
 
     This service coordinates updates across multiple repositories and ensures
     proper transaction boundaries when synchronizing YouTube playlists and
@@ -31,10 +30,9 @@ class VideoSyncService:
         playlist_repository: PlaylistRepository,
         video_repository: VideoRepository,
         sql_client: SQLClient,
-        logger: Optional[Logger] = None,
+        logger: Logger | None = None,
     ):
-        """
-        Initialize the VideoSyncService.
+        """Initialize the VideoSyncService.
 
         Parameters
         ----------
@@ -57,8 +55,7 @@ class VideoSyncService:
         *,
         all_records: list[YoutubeObj],
     ) -> None:
-        """
-        Synchronize YouTube data (playlists and videos) with the local database.
+        """Synchronize YouTube data (playlists and videos) with the local database.
 
         This method orchestrates the full synchronization flow:
         1. Handle deleted videos and playlists
@@ -140,8 +137,7 @@ class VideoSyncService:
         all_records: list[YoutubeObj],
         session: Session,
     ) -> list[YoutubeObj]:
-        """
-        Process deleted videos and playlists, marking them in the database.
+        """Process deleted videos and playlists, marking them in the database.
 
         This method separates deleted items from active items, marks the
         deleted items appropriately in the database, and returns the list

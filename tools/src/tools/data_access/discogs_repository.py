@@ -6,7 +6,7 @@ database operations related to Discogs releases, artists, and tracks.
 
 import re
 from logging import Logger
-from typing import Any, Optional, cast
+from typing import Any, cast
 
 from sqlalchemy import and_, func, insert, select, update
 from sqlalchemy.engine import CursorResult
@@ -27,8 +27,7 @@ from tools.orm.schema import (
 
 
 class DiscogsRepository(BaseRepository):
-    """
-    Manages Discogs data in the local database.
+    """Manages Discogs data in the local database.
 
     This repository provides methods for managing Discogs releases, artists,
     and tracks, as well as linking them to videos.
@@ -37,11 +36,10 @@ class DiscogsRepository(BaseRepository):
     def __init__(
         self,
         sql_client: SQLClient,
-        logger: Optional[Logger] = None,
-        config: Optional[YarkieSettings] = None,
+        logger: Logger | None = None,
+        config: YarkieSettings | None = None,
     ):
-        """
-        Initialize the DiscogsRepository.
+        """Initialize the DiscogsRepository.
 
         Parameters
         ----------
@@ -57,8 +55,7 @@ class DiscogsRepository(BaseRepository):
     def get_next_video_without_discogs(
         self, *, offset: int = 0, deterministic: bool = True
     ) -> Video | None:
-        """
-        Get the next video that doesn't have Discogs data.
+        """Get the next video that doesn't have Discogs data.
 
         Parameters
         ----------
@@ -97,10 +94,7 @@ class DiscogsRepository(BaseRepository):
                 )
 
                 # Apply ordering based on deterministic flag
-                if deterministic:
-                    stmt = stmt.offset(offset)
-                else:
-                    stmt = stmt.order_by(func.random())
+                stmt = stmt.offset(offset) if deterministic else stmt.order_by(func.random())
 
                 stmt = stmt.limit(1)
                 result = session.execute(stmt).first()
@@ -129,8 +123,7 @@ class DiscogsRepository(BaseRepository):
             return None
 
     def upsert_release(self, *, record: DiscogsRelease) -> int:
-        """
-        Insert or update a Discogs release record.
+        """Insert or update a Discogs release record.
 
         Parameters
         ----------
@@ -172,10 +165,9 @@ class DiscogsRepository(BaseRepository):
             return record.id
 
     def upsert_artist(
-        self, *, record: DiscogsArtist, release_id: int, role: Optional[str] = None
+        self, *, record: DiscogsArtist, release_id: int, role: str | None = None
     ) -> int:
-        """
-        Insert or update a Discogs artist and link to a release.
+        """Insert or update a Discogs artist and link to a release.
 
         Parameters
         ----------
@@ -245,8 +237,7 @@ class DiscogsRepository(BaseRepository):
             return record.id
 
     def upsert_track(self, *, record: DiscogsTrack, video_id: str) -> int:
-        """
-        Insert or update a Discogs track and link to a video.
+        """Insert or update a Discogs track and link to a video.
 
         Parameters
         ----------
@@ -287,7 +278,9 @@ class DiscogsRepository(BaseRepository):
                     insert_result = cast("CursorResult[Any]", session.execute(insert_stmt))
                     inserted_primary_key = insert_result.inserted_primary_key
                     if inserted_primary_key is None:
-                        raise SQLAlchemyError("Insert did not return a primary key")
+                        raise SQLAlchemyError(  # noqa: TRY301 - logged below, like any failure of the database
+                            "Insert did not return a primary key"
+                        )
                     track_id = int(inserted_primary_key[0])
                 else:
                     self.logger.warning(f"Track {record.title} already in DB")
@@ -316,11 +309,10 @@ class DiscogsRepository(BaseRepository):
 def create_discogs_repository(
     *,
     sql_client: SQLClient,
-    logger: Optional[Logger] = None,
-    config: Optional[YarkieSettings] = None,
+    logger: Logger | None = None,
+    config: YarkieSettings | None = None,
 ) -> DiscogsRepository:
-    """
-    Factory function to create a DiscogsRepository instance.
+    """Factory function to create a DiscogsRepository instance.
 
     Parameters
     ----------

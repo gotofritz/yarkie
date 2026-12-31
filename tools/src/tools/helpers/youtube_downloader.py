@@ -3,7 +3,7 @@
 from functools import partial
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from yt_dlp import YoutubeDL, postprocessor
 
@@ -45,18 +45,18 @@ def youtube_downloader(
     *,
     keys: list[str],
     video_repository: VideoRepository,
-    file_repo: Optional[FileRepository] = None,
+    file_repo: FileRepository | None = None,
     config: YarkieSettings,
-    logger: Optional[Logger] = None,
+    logger: Logger | None = None,
 ) -> None:
     """Download videos from YouTube using provided keys.
 
     Args:
-        - keys: A list of video keys to download.
-        - video_repository: A VideoRepository instance for marking downloads.
-        - file_repo: An optional FileRepository instance (default is created).
-        - config: Application configuration settings.
-        - logger: Optional logger instance for consistent logging across the app.
+        keys: A list of video keys to download.
+        video_repository: A VideoRepository instance for marking downloads.
+        file_repo: An optional FileRepository instance (default is created).
+        config: Application configuration settings.
+        logger: Optional logger instance for consistent logging across the app.
     """
     log = logger or getLogger(__name__)
     if not file_repo:
@@ -86,5 +86,5 @@ def youtube_downloader(
         )
         try:
             ydl.download(keys)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - the next step still runs without the videos
             log.error(f"Downloading failed {e}")

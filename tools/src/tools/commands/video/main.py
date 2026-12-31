@@ -10,8 +10,7 @@ from tools.commands.video.search import search
 @click.group()
 @click.pass_context
 def video(ctx: click.Context) -> None:
-    """
-    Manage video data and metadata.
+    """Manage video data and metadata.
 
     This command group collects all subcommands related to managing video data,
     including searching, deleting, converting, adding, and editing videos.

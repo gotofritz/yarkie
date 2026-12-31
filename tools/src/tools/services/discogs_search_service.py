@@ -7,22 +7,19 @@ searching for Discogs releases.
 
 import re
 from logging import Logger, getLogger
-from typing import Optional
 
 from tools.models.models import Video
 
 
 class DiscogsSearchService:
-    """
-    Service for generating Discogs search strings from video metadata.
+    """Service for generating Discogs search strings from video metadata.
 
     This service extracts and formats video information (title, uploader,
     description) into optimized search strings for querying the Discogs API.
     """
 
-    def __init__(self, logger: Optional[Logger] = None):
-        """
-        Initialize the DiscogsSearchService.
+    def __init__(self, logger: Logger | None = None):
+        """Initialize the DiscogsSearchService.
 
         Parameters
         ----------
@@ -35,11 +32,10 @@ class DiscogsSearchService:
         self,
         *,
         title: str,
-        uploader: Optional[str] = None,
-        description: Optional[str] = None,
+        uploader: str | None = None,
+        description: str | None = None,
     ) -> list[str]:
-        """
-        Generate search strings from video metadata.
+        """Generate search strings from video metadata.
 
         Takes video metadata and creates multiple search string variations
         that can be used to search for matching Discogs releases. The strings
@@ -99,8 +95,7 @@ class DiscogsSearchService:
         *,
         video: Video,
     ) -> tuple[str, list[str]]:
-        """
-        Process a video and generate search strings for Discogs lookup.
+        """Process a video and generate search strings for Discogs lookup.
 
         Parameters
         ----------

@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 
 from sqlalchemy import JSON, REAL, Boolean, ForeignKey, Integer, Text, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -15,7 +14,7 @@ class PlaylistsTable(Base):
 
     id: Mapped[str] = mapped_column(Text, primary_key=True)
     title: Mapped[str] = mapped_column(Text, nullable=False)
-    description: Mapped[Optional[str]] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
     last_updated: Mapped[datetime] = mapped_column(
         Text, nullable=False, server_default=func.datetime("now", "utc")
     )
@@ -31,16 +30,16 @@ class VideosTable(Base):
 
     id: Mapped[str] = mapped_column(Text, primary_key=True)
     title: Mapped[str] = mapped_column(Text, nullable=False)
-    description: Mapped[Optional[str]] = mapped_column(Text)
-    uploader: Mapped[Optional[str]] = mapped_column(Text)
-    duration: Mapped[Optional[float]] = mapped_column(REAL)
-    upload_date: Mapped[Optional[str]] = mapped_column(Text)
-    width: Mapped[Optional[int]] = mapped_column(Integer)
-    height: Mapped[Optional[int]] = mapped_column(Integer)
-    video_file: Mapped[Optional[str]] = mapped_column(Text)
-    thumbnail: Mapped[Optional[str]] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
+    uploader: Mapped[str | None] = mapped_column(Text)
+    duration: Mapped[float | None] = mapped_column(REAL)
+    upload_date: Mapped[str | None] = mapped_column(Text)
+    width: Mapped[int | None] = mapped_column(Integer)
+    height: Mapped[int | None] = mapped_column(Integer)
+    video_file: Mapped[str | None] = mapped_column(Text)
+    thumbnail: Mapped[str | None] = mapped_column(Text)
     deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("0"))
-    discogs_track_id: Mapped[Optional[int]] = mapped_column(
+    discogs_track_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("discogs_track.id"), nullable=True
     )
     last_updated: Mapped[datetime] = mapped_column(

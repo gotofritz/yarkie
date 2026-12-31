@@ -2,16 +2,17 @@
 
 from collections.abc import Iterable
 from datetime import datetime
-from typing import Callable, Optional, TypeAlias
 
 from pydantic import BaseModel, Field
 
-last_updated_factory: Callable[[], str] = lambda: datetime.now().isoformat()
+
+def last_updated_factory() -> str:
+    """Return the time now, as the database holds it."""
+    return datetime.now().isoformat()
 
 
 class Playlist(BaseModel, extra="ignore"):
-    """
-    Data structure for basic rows of Playlist table in DB.
+    """Data structure for basic rows of Playlist table in DB.
 
     Attributes: - id: Unique identifier for the playlist (cannot be
     changed as it comes from DB).  - title: Title of the playlist.  -
@@ -20,7 +21,7 @@ class Playlist(BaseModel, extra="ignore"):
                     timestamp).
     """
 
-    id: str  # noqa: A003
+    id: str
     title: str
     description: str | None = None
     last_updated: datetime = Field(default_factory=datetime.now)
@@ -28,10 +29,9 @@ class Playlist(BaseModel, extra="ignore"):
 
 
 class Video(BaseModel, extra="ignore"):
-    """
-    Data structure for basic rows of Videos table in DB.
+    """Data structure for basic rows of Videos table in DB.
 
-    Attributes:
+    Attributes
     ----------
     - id: Unique identifier for the video (cannot be changed
     as it comes from DB).
@@ -62,17 +62,17 @@ class Video(BaseModel, extra="ignore"):
         (default is the current timestamp).
     """
 
-    id: str  # noqa: A003
+    id: str
     playlist_id: str | None = None
     title: str
     description: str | None = None
     uploader: str | None = None
-    duration: Optional[float] = 0.0
-    upload_date: Optional[str] = Field(default_factory=last_updated_factory)
-    width: Optional[int] = 0
-    height: Optional[int] = 0
-    video_file: Optional[str] = ""
-    thumbnail: Optional[str] = ""
+    duration: float | None = 0.0
+    upload_date: str | None = Field(default_factory=last_updated_factory)
+    width: int | None = 0
+    height: int | None = 0
+    video_file: str | None = ""
+    thumbnail: str | None = ""
     deleted: bool = False
     downloaded: bool = False
     last_updated: datetime = Field(default_factory=datetime.now)
@@ -108,7 +108,7 @@ class DeletedYoutubeObj(BaseModel, extra="ignore"):
 
     """
 
-    id: str  # noqa: A003 # cannot be changed as it comes from DB
+    id: str  # cannot be changed as it comes from DB
     playlist_id: str | None = None
     deleted: bool = True
     last_updated: datetime = Field(default_factory=datetime.now)
@@ -122,7 +122,7 @@ class DeletedYoutubeObj(BaseModel, extra="ignore"):
         return self.id[:3] == "PLZ" and len(self.id) > 12
 
 
-YoutubeObj: TypeAlias = Playlist | Video | DeletedYoutubeObj
+type YoutubeObj = Playlist | Video | DeletedYoutubeObj
 
 
 class PlaylistEntry(BaseModel):
@@ -139,7 +139,7 @@ class PlaylistEntry(BaseModel):
 
 
 class DiscogsArtist(BaseModel):
-    id: int  # noqa: A003
+    id: int
     name: str
     profile: str | None = None
     uri: str
@@ -147,7 +147,7 @@ class DiscogsArtist(BaseModel):
 
 
 class DiscogsRelease(BaseModel):
-    id: int  # noqa: A003
+    id: int
     title: str
     country: str
     genres: list[str] = Field(default_factory=list)
@@ -158,7 +158,7 @@ class DiscogsRelease(BaseModel):
 
 
 class DiscogsTrack(BaseModel):
-    id: Optional[int] = Field(default=None)  # noqa: A003
+    id: int | None = Field(default=None)
     release_id: int
     title: str
     duration: str | None = None

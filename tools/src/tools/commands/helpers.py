@@ -1,5 +1,4 @@
-"""
-Common helper functions for CLI commands.
+"""Common helper functions for CLI commands.
 
 This module provides utilities for reducing boilerplate in interactive commands.
 """
@@ -35,7 +34,7 @@ def answers_from_terminal(*, error: str) -> Generator[None]:
         return
 
     try:
-        terminal = open("/dev/tty", encoding="utf-8")
+        terminal = open("/dev/tty", encoding="utf-8")  # noqa: PTH123, SIM115 - a device, and closed by the with below
     except OSError as e:
         raise click.ClickException(error) from e
 
@@ -48,7 +47,7 @@ def answers_from_terminal(*, error: str) -> Generator[None]:
             sys.stdin = piped
 
 
-def prompt_numbered_choice(
+def prompt_numbered_choice[T](
     items: list[T],
     *,
     formatter: Callable[[int, T], str] | None = None,
@@ -56,8 +55,7 @@ def prompt_numbered_choice(
     allow_custom: bool = False,
     allow_quit: bool = False,
 ) -> T | str | None:
-    """
-    Display a numbered list and prompt user to select an item.
+    """Display a numbered list and prompt user to select an item.
 
     Args:
         items: List of items to choose from
@@ -87,10 +85,7 @@ def prompt_numbered_choice(
 
     # Display numbered options
     for idx, item in enumerate(items, 1):
-        if formatter:
-            display = formatter(idx, item)
-        else:
-            display = f"{idx}. {item}"
+        display = formatter(idx, item) if formatter else f"{idx}. {item}"
         click.echo(display)
 
     # Build prompt text with range

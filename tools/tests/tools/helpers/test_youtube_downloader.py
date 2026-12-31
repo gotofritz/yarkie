@@ -34,13 +34,6 @@ def ydl_mock():
         yield mock.return_value
 
 
-# Reusable mock for MovePP
-# @pytest.fixture()
-# def move_pp_mock():
-#     with patch("tools.helpers.youtube_downloader.MovePP") as mock:
-#         yield mock.return_value
-
-
 # Unit tests for youtube_downloader function
 
 

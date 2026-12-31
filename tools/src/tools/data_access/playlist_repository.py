@@ -7,7 +7,7 @@ relationships, and deleting playlists.
 """
 
 from logging import Logger
-from typing import Any, Optional, cast
+from typing import Any, cast
 
 from sqlalchemy import CursorResult, delete, desc, select, update
 from sqlalchemy.exc import SQLAlchemyError
@@ -21,8 +21,7 @@ from tools.orm.schema import PlaylistEntriesTable, PlaylistsTable
 
 
 class PlaylistRepository(BaseRepository):
-    """
-    Manages playlist data in the local database.
+    """Manages playlist data in the local database.
 
     This repository provides methods for retrieving playlist keys,
     updating playlist information, clearing playlist-video links,
@@ -32,11 +31,10 @@ class PlaylistRepository(BaseRepository):
     def __init__(
         self,
         sql_client: SQLClient,
-        logger: Optional[Logger] = None,
-        config: Optional[YarkieSettings] = None,
+        logger: Logger | None = None,
+        config: YarkieSettings | None = None,
     ):
-        """
-        Initialize the PlaylistRepository.
+        """Initialize the PlaylistRepository.
 
         Parameters
         ----------
@@ -209,8 +207,8 @@ class PlaylistRepository(BaseRepository):
 def create_playlist_repository(
     *,
     sql_client: SQLClient,
-    logger: Optional[Logger] = None,
-    config: Optional[YarkieSettings] = None,
+    logger: Logger | None = None,
+    config: YarkieSettings | None = None,
 ) -> PlaylistRepository:
     """Create a PlaylistRepository instance with the given dependencies.
 

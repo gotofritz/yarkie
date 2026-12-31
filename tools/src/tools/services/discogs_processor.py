@@ -1,5 +1,4 @@
-"""
-Discogs processing orchestration service.
+"""Discogs processing orchestration service.
 
 This module provides the DiscogsProcessor class, which orchestrates the
 multistep workflow for processing videos with Discogs metadata. It separates
@@ -18,8 +17,7 @@ from tools.services.discogs_service import DiscogsService
 
 
 class DiscogsProcessor:
-    """
-    Orchestrates Discogs data processing for videos.
+    """Orchestrates Discogs data processing for videos.
 
     This service coordinates the multistep workflow of searching for,
     selecting, and saving Discogs metadata (releases, artists, tracks)
@@ -39,8 +37,7 @@ class DiscogsProcessor:
         interaction_strategy: InteractionStrategy,
         logger: Logger | None = None,
     ):
-        """
-        Initialize the DiscogsProcessor.
+        """Initialize the DiscogsProcessor.
 
         Parameters
         ----------
@@ -56,8 +53,7 @@ class DiscogsProcessor:
         self.logger = logger or getLogger(__name__)
 
     def _select_release(self, *, search_string: str) -> Any | None:
-        """
-        Search for and select a Discogs release.
+        """Search for and select a Discogs release.
 
         Handles the release search and selection workflow including:
         - Initial search
@@ -124,8 +120,7 @@ class DiscogsProcessor:
         return selected
 
     def _select_artists(self, *, release: Any) -> list[dict[str, Any]]:
-        """
-        Select artists from a release.
+        """Select artists from a release.
 
         Prompts user to confirm each artist from the release, and allows
         manual artist search if no artists are confirmed.
@@ -201,8 +196,7 @@ class DiscogsProcessor:
         return artists_to_add
 
     def _select_track(self, *, release: Any) -> dict[str, Any] | None:
-        """
-        Select a track from a release's tracklist.
+        """Select a track from a release's tracklist.
 
         Parameters
         ----------
@@ -242,8 +236,7 @@ class DiscogsProcessor:
         artists: list[dict[str, Any]],
         track: dict[str, Any],
     ) -> tuple[int, list[int], int]:
-        """
-        Save release, artists, and track metadata to database.
+        """Save release, artists, and track metadata to database.
 
         Parameters
         ----------
@@ -318,8 +311,7 @@ class DiscogsProcessor:
         return (release_id, artist_ids, track_id)
 
     def process_video(self, *, video_id: str, search_strings: list[str]) -> ProcessingResult:
-        """
-        Process a single video through the complete Discogs workflow.
+        """Process a single video through the complete Discogs workflow.
 
         This is the main entry point that orchestrates the entire workflow:
         1. Select search string
@@ -401,11 +393,11 @@ class DiscogsProcessor:
             # Re-raise KeyboardInterrupt and click.Abort to allow CTRL-C to work
             # Click converts KeyboardInterrupt to click.Abort in prompts
             raise
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - the result says what went wrong
             self.logger.error(f"Error processing video {video_id}: {e}")
             return ProcessingResult(
                 success=False,
                 video_id=video_id,
-                message=f"Processing failed: {str(e)}",
+                message=f"Processing failed: {e!s}",
                 error=str(e),
             )

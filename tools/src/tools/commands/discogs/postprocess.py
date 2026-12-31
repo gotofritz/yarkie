@@ -17,8 +17,7 @@ from tools.services.discogs_service import create_discogs_service
 )
 @click.pass_context
 def postprocess(ctx: click.Context, deterministic: bool) -> None:
-    """
-    Interactive command to update DB with Discogs information.
+    """Interactive command to update DB with Discogs information.
 
     This command iterates through videos without Discogs metadata,
     searches for matching releases, and prompts the user to select

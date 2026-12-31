@@ -1,5 +1,4 @@
-"""
-Interaction strategy protocols for Discogs processing workflows.
+"""Interaction strategy protocols for Discogs processing workflows.
 
 This module defines the InteractionStrategy protocol, which provides an
 abstraction layer between business logic and user interaction. Different
@@ -14,8 +13,7 @@ from tools.commands.helpers import prompt_numbered_choice
 
 
 class InteractionStrategy(Protocol):
-    """
-    Protocol for handling user interactions during Discogs processing.
+    """Protocol for handling user interactions during Discogs processing.
 
     This protocol defines the interface for all user interaction decisions
     during the Discogs video processing workflow. By using a protocol,
@@ -28,8 +26,7 @@ class InteractionStrategy(Protocol):
     """
 
     def select_search_string(self, *, video_id: str, options: list[str]) -> str | None:
-        """
-        Prompt user to select or enter a search string.
+        """Prompt user to select or enter a search string.
 
         Parameters
         ----------
@@ -51,8 +48,7 @@ class InteractionStrategy(Protocol):
         ...
 
     def select_release(self, *, releases: list[Any]) -> Any | str | None:
-        """
-        Prompt user to select a release from search results.
+        """Prompt user to select a release from search results.
 
         Parameters
         ----------
@@ -75,8 +71,7 @@ class InteractionStrategy(Protocol):
         ...
 
     def prompt_manual_release_id(self) -> str | None:
-        """
-        Prompt user to enter a manual Discogs release ID.
+        """Prompt user to enter a manual Discogs release ID.
 
         This is called when no search results are found and the user
         might have a specific Discogs release ID they want to use.
@@ -94,8 +89,7 @@ class InteractionStrategy(Protocol):
         ...
 
     def confirm_artist(self, *, artist: dict[str, Any]) -> bool:
-        """
-        Prompt user to confirm artist selection.
+        """Prompt user to confirm artist selection.
 
         Parameters
         ----------
@@ -116,8 +110,7 @@ class InteractionStrategy(Protocol):
         ...
 
     def search_artist_manually(self) -> str | None:
-        """
-        Prompt user for manual artist search.
+        """Prompt user for manual artist search.
 
         This is called when automatic artist suggestions are not accepted
         and the user wants to search for an artist manually.
@@ -135,8 +128,7 @@ class InteractionStrategy(Protocol):
         ...
 
     def select_track(self, *, tracks: list[Any]) -> Any | None:
-        """
-        Prompt user to select a track from a release's tracklist.
+        """Prompt user to select a track from a release's tracklist.
 
         Parameters
         ----------
@@ -157,8 +149,7 @@ class InteractionStrategy(Protocol):
         ...
 
     def should_continue_after_error(self, *, error: str) -> bool:
-        """
-        Ask user if processing should continue after an error.
+        """Ask user if processing should continue after an error.
 
         Parameters
         ----------
@@ -179,8 +170,7 @@ class InteractionStrategy(Protocol):
 
 
 class CliInteractionStrategy:
-    """
-    CLI-based interaction strategy using Click prompts.
+    """CLI-based interaction strategy using Click prompts.
 
     This strategy implements the InteractionStrategy protocol using Click's
     interactive prompts and the prompt_numbered_choice helper for user input.
@@ -191,8 +181,7 @@ class CliInteractionStrategy:
     max_releases: int = 32
 
     def select_search_string(self, *, video_id: str, options: list[str]) -> str | None:
-        """
-        Prompt user to select or enter a search string.
+        """Prompt user to select or enter a search string.
 
         Displays numbered search string options and allows the user to
         select one or enter a custom search string.
@@ -219,8 +208,7 @@ class CliInteractionStrategy:
         return search_string
 
     def select_release(self, *, releases: list[Any]) -> Any | str | None:
-        """
-        Prompt user to select a release from search results.
+        """Prompt user to select a release from search results.
 
         Displays numbered release options and allows the user to select one,
         enter a custom search string, or quit.
@@ -261,8 +249,7 @@ class CliInteractionStrategy:
         return selected
 
     def prompt_manual_release_id(self) -> str | None:
-        """
-        Prompt user to enter a manual Discogs release ID.
+        """Prompt user to enter a manual Discogs release ID.
 
         Returns
         -------
@@ -278,8 +265,7 @@ class CliInteractionStrategy:
         return release_id if release_id else None
 
     def confirm_artist(self, *, artist: dict[str, Any]) -> bool:
-        """
-        Prompt user to confirm artist selection.
+        """Prompt user to confirm artist selection.
 
         Displays artist information and asks for confirmation.
 
@@ -299,8 +285,7 @@ class CliInteractionStrategy:
         return click.confirm("Use artist?", default=True, show_default=True)
 
     def search_artist_manually(self) -> str | None:
-        """
-        Prompt user for manual artist search.
+        """Prompt user for manual artist search.
 
         Asks the user if they want to search for an artist manually
         and returns their search query.
@@ -323,8 +308,7 @@ class CliInteractionStrategy:
         return artist_search
 
     def select_track(self, *, tracks: list[Any]) -> Any | None:
-        """
-        Prompt user to select a track from a release's tracklist.
+        """Prompt user to select a track from a release's tracklist.
 
         Displays numbered track options and allows the user to select one
         or quit.
@@ -354,8 +338,7 @@ class CliInteractionStrategy:
         return selected_track
 
     def should_continue_after_error(self, *, error: str) -> bool:
-        """
-        Ask user if processing should continue after an error.
+        """Ask user if processing should continue after an error.
 
         Displays the error and prompts the user whether to continue
         processing additional items.

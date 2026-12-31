@@ -147,9 +147,11 @@ def test_custom_formatter():
     def custom_formatter(idx: int, item: dict) -> str:
         return f"{idx}. {item['name']} ({item['color']})"
 
-    with patch("tools.commands.helpers.click.echo") as mock_echo:
-        with patch("tools.commands.helpers.click.prompt", return_value="1"):
-            result = prompt_numbered_choice(items, formatter=custom_formatter)
+    with (
+        patch("tools.commands.helpers.click.echo") as mock_echo,
+        patch("tools.commands.helpers.click.prompt", return_value="1"),
+    ):
+        result = prompt_numbered_choice(items, formatter=custom_formatter)
 
     # Verify formatter was used
     mock_echo.assert_any_call("1. apple (red)")
@@ -168,7 +170,7 @@ def test_custom_prompt_text():
     # Verify custom prompt text was used
     mock_prompt.assert_called_once()
     call_args = mock_prompt.call_args
-    assert "Choose a fruit (1-2)" == call_args[0][0]
+    assert call_args[0][0] == "Choose a fruit (1-2)"
 
 
 def test_prompt_includes_quit_option_when_enabled():
@@ -190,9 +192,11 @@ def test_default_formatter_with_string_items():
     """Test default formatter displays items correctly."""
     items = ["apple", "banana", "cherry"]
 
-    with patch("tools.commands.helpers.click.echo") as mock_echo:
-        with patch("tools.commands.helpers.click.prompt", return_value="1"):
-            prompt_numbered_choice(items)
+    with (
+        patch("tools.commands.helpers.click.echo") as mock_echo,
+        patch("tools.commands.helpers.click.prompt", return_value="1"),
+    ):
+        prompt_numbered_choice(items)
 
     # Verify default format was used
     mock_echo.assert_any_call("1. apple")
@@ -268,9 +272,11 @@ def test_answers_from_terminal_input_is_terminal_keeps_it(monkeypatch):
     monkeypatch.setattr(terminal, "isatty", lambda: True)
     monkeypatch.setattr(sys, "stdin", terminal)
 
-    with patch("tools.commands.helpers.open", create=True) as mock_open:
-        with answers_from_terminal(error="unused"):
-            assert sys.stdin is terminal
+    with (
+        patch("tools.commands.helpers.open", create=True) as mock_open,
+        answers_from_terminal(error="unused"),
+    ):
+        assert sys.stdin is terminal
 
     mock_open.assert_not_called()
 
@@ -279,7 +285,9 @@ def test_answers_from_terminal_no_terminal_stops_with_the_error(monkeypatch):
     """Test that there is an error when nobody can answer."""
     monkeypatch.setattr(sys, "stdin", io.StringIO())
 
-    with patch("tools.commands.helpers.open", create=True, side_effect=OSError):
-        with pytest.raises(click.ClickException, match="nobody to ask"):
-            with answers_from_terminal(error="nobody to ask"):
-                pass
+    with (
+        patch("tools.commands.helpers.open", create=True, side_effect=OSError),
+        pytest.raises(click.ClickException, match="nobody to ask"),
+        answers_from_terminal(error="nobody to ask"),
+    ):
+        pass

@@ -13,8 +13,7 @@ from tools.services.discogs_service import create_discogs_service
 @click.argument("video_id")
 @click.pass_context
 def update(ctx: click.Context, video_id: str) -> None:
-    """
-    Update Discogs metadata for a specific video.
+    """Update Discogs metadata for a specific video.
 
     Applies the same multistep processing as 'postprocess' but targets
     a single video by ID.

@@ -8,12 +8,7 @@ from tools.commands.db.sync_local import sync_local
 @click.group()
 @click.pass_context
 def db(ctx: click.Context) -> None:
-    """
-    All DB management commands
-
-    Args:
-    - ctx: Click context object.
-    """
+    """All DB management commands."""
     pass
 
 

@@ -2,7 +2,6 @@
 
 import asyncio
 from logging import Logger, getLogger
-from typing import Optional
 
 from aiohttp import ClientResponse, ClientSession
 
@@ -15,18 +14,18 @@ def thumbnails_downloader(
     key_url_pairs: list[tuple[str, str]],
     video_repository: VideoRepository,
     config: YarkieSettings,
-    file_repo: Optional[FileRepository] = None,
-    logger: Optional[Logger] = None,
+    file_repo: FileRepository | None = None,
+    logger: Logger | None = None,
 ) -> None:
     """Download thumbnails for the given key-url pairs.
 
     Args:
-        - key_url_pairs: A list of tuples containing video keys and
+        key_url_pairs: A list of tuples containing video keys and
           thumbnail URLs.
-        - video_repository: A VideoRepository instance for marking downloads.
-        - config: Application configuration settings.
-        - file_repo: An optional FileRepository instance (default is created).
-        - logger: Optional logger instance for consistent logging across the app.
+        video_repository: A VideoRepository instance for marking downloads.
+        config: Application configuration settings.
+        file_repo: An optional FileRepository instance (default is created).
+        logger: Optional logger instance for consistent logging across the app.
     """
     log = logger or getLogger(__name__)
     if not file_repo:
@@ -42,9 +41,9 @@ def thumbnails_downloader(
         """Fetch a thumbnail from the provided URL.
 
         Args:
-            - key: The unique identifier of the video.
-            - url: The URL of the thumbnail.
-            - session: An aiohttp ClientSession instance.
+            key: The unique identifier of the video.
+            url: The URL of the thumbnail.
+            session: An aiohttp ClientSession instance.
         """
         try:
             resp: ClientResponse = await session.request(method="GET", url=url)
@@ -52,7 +51,7 @@ def thumbnails_downloader(
             image: bytes = await resp.read()
             moved_to = await file_repo.write_thumbnail(key=key, image=image)
             video_repository.mark_thumbnail_downloaded(key=key, local_file=moved_to)
-        except Exception:
+        except Exception:  # noqa: BLE001 - one missing thumbnail must not stop the others
             """Errors are ignored."""
 
     asyncio.run(run_fetch_jobs())

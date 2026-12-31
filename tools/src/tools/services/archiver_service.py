@@ -1,7 +1,6 @@
 """Service for archiving YouTube data."""
 
 from logging import Logger, getLogger
-from typing import Optional
 
 from tools.config.app_config import YarkieSettings
 from tools.data_access.file_repository import FileRepository
@@ -24,11 +23,11 @@ class ArchiverService:
         video_repository: VideoRepository,
         sync_service: VideoSyncService,
         config: YarkieSettings,
-        video_downloader: Optional[VideoDownloaderService] = None,
-        thumbnail_downloader: Optional[ThumbnailDownloaderService] = None,
-        youtube: Optional[YoutubeDAO] = None,
-        logger: Optional[Logger] = None,
-        file_repo: Optional[FileRepository] = None,
+        video_downloader: VideoDownloaderService | None = None,
+        thumbnail_downloader: ThumbnailDownloaderService | None = None,
+        youtube: YoutubeDAO | None = None,
+        logger: Logger | None = None,
+        file_repo: FileRepository | None = None,
     ):
         """Initialize the ArchiverService.
 
@@ -78,8 +77,9 @@ class ArchiverService:
 
         Parameters
         ----------
-        keys : The keys identifying the playlist. If empty it will do
-        _all_ the playlists in the DB (but not the videos)
+        keys : tuple[str, ...] | None
+            The keys identifying the playlist. If empty it will do
+            _all_ the playlists in the DB (but not the videos)
         """
         playlist_keys = keys or self.playlist_repository.get_all_playlists_keys()
 
@@ -335,7 +335,7 @@ def create_archiver_service(
     video_repository: VideoRepository,
     sync_service: VideoSyncService,
     config: YarkieSettings,
-    logger: Optional[Logger] = None,
+    logger: Logger | None = None,
 ) -> ArchiverService:
     """Create an ArchiverService instance with the given dependencies.
 

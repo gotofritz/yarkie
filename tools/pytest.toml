@@ -1,0 +1,5 @@
+# pytest's settings. Read by pytest 9 and later.
+[pytest]
+# Refuses unknown settings and markers, and an xfail that passes.
+strict = true
+testpaths = ["tests"]

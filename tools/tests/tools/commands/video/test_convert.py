@@ -55,7 +55,7 @@ def converter() -> Iterator[MagicMock]:
 @pytest.fixture(autouse=True)
 def terminal(monkeypatch: pytest.MonkeyPatch) -> None:
     """Take answers from the test's input, as if it were a terminal."""
-    monkeypatch.setattr(f"{MODULE}.answers_from_terminal", lambda *, error: nullcontext())
+    monkeypatch.setattr(f"{MODULE}.answers_from_terminal", lambda **_: nullcontext())
 
 
 @pytest.fixture

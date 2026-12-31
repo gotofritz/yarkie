@@ -4,8 +4,7 @@ from typing import Any
 
 
 class AutoInteractionStrategy:
-    """
-    Automatic interaction strategy with predetermined selections.
+    """Automatic interaction strategy with predetermined selections.
 
     This strategy is designed for testing and automation, returning
     predefined choices instead of prompting for user input. Useful
@@ -23,8 +22,7 @@ class AutoInteractionStrategy:
         track_index: int = 0,
         quit_at_step: str | None = None,
     ):
-        """
-        Initialize with predetermined selections.
+        """Initialize with predetermined selections.
 
         Parameters
         ----------
