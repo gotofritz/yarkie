@@ -8,7 +8,7 @@ from tools.data_access.file_repository import FileRepository
 from tools.data_access.playlist_repository import PlaylistRepository
 from tools.data_access.video_repository import VideoRepository
 from tools.data_access.youtube_dao import YoutubeDAO, youtube_dao
-from tools.models.models import Video, YoutubeObj
+from tools.models.models import Playlist, Video, YoutubeObj
 from tools.services.thumbnail_downloader_service import ThumbnailDownloaderService
 from tools.services.video_downloader_service import VideoDownloaderService
 from tools.services.video_sync_service import VideoSyncService
@@ -74,30 +74,32 @@ class ArchiverService:
         )
 
     def refresh_playlist(self, keys: tuple[str, ...] | None = None) -> None:
-        """Refresh the specified playlist.
-
-        Parameters
-        ----------
-        keys : The keys identifying the playlist. If empty it will do
-        _all_ the playlists in the DB (but not the videos)
-        """
+        """Refresh in the requested order, or oldest first for all enabled playlists."""
         playlist_keys = keys or self.playlist_repository.get_all_playlists_keys()
-
         self.logger.info(f"Now refreshing: {playlist_keys}")
 
-        # Get fresh information from YouTube
-        fresh_info = self._get_info_from_youtube(keys=playlist_keys)
+        for key in playlist_keys:
+            self._refresh_one_playlist(key=key)
 
-        # Check if there are videos
+    def _refresh_one_playlist(self, *, key: str) -> None:
+        fresh_info = self._get_info_from_youtube(keys=(key,))
         if not fresh_info:
             self.logger.warning("...no videos found")
             return
 
-        # Add fresh info to the DB, it will be refreshed later as we get
-        # new info, if needed
-        self._update_db_records(fresh_info=fresh_info)
+        # Download callbacks update existing video rows. Saving the playlist
+        # advances last_updated, so leave that until its downloads finish.
+        playlists: list[YoutubeObj] = [row for row in fresh_info if isinstance(row, Playlist)]
+        other_records: list[YoutubeObj] = [
+            row for row in fresh_info if not isinstance(row, Playlist)
+        ]
+        if other_records:
+            self.sync_service.sync_youtube_data(all_records=other_records)
+            self._download_missing_videos(fresh_info=other_records)
+        if playlists:
+            self._update_db_records(fresh_info=playlists)
 
-        # only download videos which we don't have yet
+    def _download_missing_videos(self, *, fresh_info: list[YoutubeObj]) -> None:
         videos_to_download = self._get_videos_to_download(fresh_info=fresh_info)
         if not videos_to_download:
             self.logger.warning("No videos need downloading")

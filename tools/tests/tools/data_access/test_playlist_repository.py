@@ -44,42 +44,22 @@ def test_get_all_playlists_keys_returns_empty_tuple_when_no_playlists(
     assert result == tuple()
 
 
-def test_get_all_playlists_keys_orders_by_last_updated_desc(
+def test_get_all_playlists_keys_returns_oldest_first(
     test_sql_client: SQLClient,
 ) -> None:
-    """Should return playlists ordered by last_updated descending."""
-    mock_logger = Mock()
-    repository = PlaylistRepository(sql_client=test_sql_client, logger=mock_logger)
-
-    # Insert playlists with explicit different last_updated times
+    """Order SQLite and Python timestamps chronologically, breaking ties by ID."""
+    repository = PlaylistRepository(sql_client=test_sql_client)
     with Session(test_sql_client.engine) as session:
-        # Older playlist with earlier timestamp
-        session.execute(
-            insert(PlaylistsTable).values(
-                id="old_playlist",
-                title="Old",
-                description="",
-                enabled=True,
-                last_updated="2024-01-01 10:00:00",
-            )
-        )
-        # Newer playlist with later timestamp
-        session.execute(
-            insert(PlaylistsTable).values(
-                id="new_playlist",
-                title="New",
-                description="",
-                enabled=True,
-                last_updated="2024-01-02 10:00:00",
-            )
-        )
+        for key, timestamp in (
+            ("new", "2024-01-03T10:00:00"),
+            ("b", "2024-01-02 10:00:00"),
+            ("a", "2024-01-02 10:00:00"),
+            ("old", "2024-01-02T09:00:00.123456"),
+        ):
+            session.add(PlaylistsTable(id=key, title=key, last_updated=timestamp))
         session.commit()
 
-    result = repository.get_all_playlists_keys()
-
-    # Most recent should come first
-    assert result[0] == "new_playlist"
-    assert result[1] == "old_playlist"
+    assert repository.get_all_playlists_keys() == ("old", "a", "b", "new")
 
 
 def test_get_all_playlists_keys_logs_error_on_database_failure(
