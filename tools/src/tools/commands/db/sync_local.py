@@ -14,12 +14,7 @@ from tools.services.archiver_service import create_archiver_service
 )
 @click.pass_context
 def sync_local(ctx: click.Context, download: bool = False) -> None:
-    """
-    Fetch playlist info and match to DB.
-
-    Args:
-        - key: The identifier of the playlist to refresh.
-    """
+    """Fetch playlist info and match to DB."""
     app_context: AppContext = ctx.obj
     archiver = create_archiver_service(
         playlist_repository=app_context.playlist_repository,

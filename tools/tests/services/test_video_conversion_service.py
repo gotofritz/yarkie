@@ -78,6 +78,7 @@ def test_check_format_unsupported_names_the_extension(
         lambda service: service.check_format(extension=".mp3"),
         lambda service: service.convert(source=Path("a.mp4"), output=Path("a.mp3")),
     ],
+    ids=["check_format", "convert"],
 )
 def test_ffmpeg_not_installed_says_it_is_required(
     service: VideoConversionService,
@@ -157,5 +158,5 @@ def test_convert_output_cannot_be_replaced_reports_it(
     output = tmp_path / "folder.mp3"
     output.mkdir()
 
-    with pytest.raises(ConversionError, match="folder.mp3"):
+    with pytest.raises(ConversionError, match=r"folder\.mp3"):
         service.convert(source=source, output=output)

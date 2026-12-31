@@ -33,7 +33,7 @@ async def test_write_thumbnail_happy_path(faker, tmp_path, mock_config):
     generated_path = await sut.write_thumbnail(key=key, image=image)
     assert generated_path == expected_path
 
-    with open(expected_path, "rb") as file:
+    with Path(expected_path).open("rb") as file:
         written_image_data = file.read()
     assert written_image_data == image
 
@@ -64,7 +64,7 @@ def test_move_video_after_download_happy_path(faker, tmp_path, mock_config):
     generated_path = sut.move_video_after_download(src_path=src_path)
     assert generated_path == expected_path
 
-    with open(expected_path, "rb") as file:
+    with Path(expected_path).open("rb") as file:
         written_video_data = file.read()
     assert written_video_data == video
 

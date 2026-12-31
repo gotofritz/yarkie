@@ -7,7 +7,7 @@ for managing music releases, artists, and tracks.
 
 import re
 from logging import Logger, getLogger
-from typing import Any, Optional
+from typing import Any
 
 import discogs_client
 
@@ -18,8 +18,7 @@ from tools.services.discogs_search_service import DiscogsSearchService
 
 
 class DiscogsService:
-    """
-    Service for managing Discogs integration and business logic.
+    """Service for managing Discogs integration and business logic.
 
     This service coordinates Discogs API calls, processes release data,
     filters and prioritizes results, and manages database operations
@@ -32,10 +31,9 @@ class DiscogsService:
         discogs_repository: DiscogsRepository,
         search_service: DiscogsSearchService,
         config: YarkieSettings,
-        logger: Optional[Logger] = None,
+        logger: Logger | None = None,
     ):
-        """
-        Initialize the DiscogsService.
+        """Initialize the DiscogsService.
 
         Parameters
         ----------
@@ -59,8 +57,7 @@ class DiscogsService:
     def get_next_video_to_process(
         self, *, offset: int = 0, deterministic: bool = True
     ) -> tuple[str, list[str]] | None:
-        """
-        Get the next video that needs Discogs processing.
+        """Get the next video that needs Discogs processing.
 
         Parameters
         ----------
@@ -89,8 +86,7 @@ class DiscogsService:
         return (video.id, search_strings)
 
     def search_releases(self, *, search_string: str, search_type: str = "master") -> list[Any]:
-        """
-        Search for releases on Discogs.
+        """Search for releases on Discogs.
 
         Parameters
         ----------
@@ -107,8 +103,7 @@ class DiscogsService:
         return list(self.discogs_client.search(search_string, type=search_type))
 
     def get_release_by_id(self, *, release_id: int) -> Any:
-        """
-        Get a release by its Discogs ID.
+        """Get a release by its Discogs ID.
 
         Parameters
         ----------
@@ -128,8 +123,7 @@ class DiscogsService:
         return self.discogs_client.release(release_id)
 
     def filter_and_prioritize_releases(self, *, results: list[Any]) -> list[Any]:
-        """
-        Filter and prioritize release results by format.
+        """Filter and prioritize release results by format.
 
         Prioritizes albums and singles over compilations and other formats.
         Filters out video formats (VHS, DVD, Blu-ray).
@@ -171,8 +165,7 @@ class DiscogsService:
         return albums + singles + rest
 
     def search_artists(self, *, search_string: str) -> list[Any]:
-        """
-        Search for artists on Discogs.
+        """Search for artists on Discogs.
 
         Parameters
         ----------
@@ -187,8 +180,7 @@ class DiscogsService:
         return list(self.discogs_client.search(search_string, type="artist"))
 
     def get_artist_by_id(self, *, artist_id: int) -> Any:
-        """
-        Get an artist by their Discogs ID.
+        """Get an artist by their Discogs ID.
 
         Parameters
         ----------
@@ -208,8 +200,7 @@ class DiscogsService:
         return self.discogs_client.artist(artist_id)
 
     def clean_artist_name(self, *, name: str) -> str:
-        """
-        Clean and normalize an artist name.
+        """Clean and normalize an artist name.
 
         Removes parenthetical content and "The" prefix.
 
@@ -228,8 +219,7 @@ class DiscogsService:
         return cleaned
 
     def save_release(self, *, release_data: dict[str, Any]) -> int:
-        """
-        Save a Discogs release to the database.
+        """Save a Discogs release to the database.
 
         Parameters
         ----------
@@ -260,10 +250,9 @@ class DiscogsService:
         *,
         artist_data: dict[str, Any],
         release_id: int,
-        role: Optional[str] = None,
+        role: str | None = None,
     ) -> int:
-        """
-        Save a Discogs artist and link to a release.
+        """Save a Discogs artist and link to a release.
 
         Parameters
         ----------
@@ -293,8 +282,7 @@ class DiscogsService:
         return artist_id
 
     def save_track(self, *, track_data: dict[str, Any], video_id: str) -> int:
-        """
-        Save a Discogs track and link to a video.
+        """Save a Discogs track and link to a video.
 
         Parameters
         ----------
@@ -325,10 +313,9 @@ def create_discogs_service(
     discogs_repository: DiscogsRepository,
     search_service: DiscogsSearchService,
     config: YarkieSettings,
-    logger: Optional[Logger] = None,
+    logger: Logger | None = None,
 ) -> DiscogsService:
-    """
-    Factory function to create a DiscogsService instance.
+    """Factory function to create a DiscogsService instance.
 
     Parameters
     ----------

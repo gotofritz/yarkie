@@ -6,7 +6,7 @@ table field mapping that can be reused by domain-specific repositories.
 """
 
 from logging import Logger, getLogger
-from typing import Any, Optional
+from typing import Any, ClassVar
 
 from sqlalchemy import select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -28,8 +28,7 @@ from tools.orm.schema import (
 
 
 class BaseRepository:
-    """
-    Base repository providing common database operations.
+    """Base repository providing common database operations.
 
     This class provides shared infrastructure for database operations
     that are commonly used across domain-specific repositories, including
@@ -37,7 +36,7 @@ class BaseRepository:
     """
 
     # Table name to SQLAlchemy table class mapping
-    TABLE_MAP: dict[str, type[Base]] = {
+    TABLE_MAP: ClassVar[dict[str, type[Base]]] = {
         "playlists": PlaylistsTable,
         "videos": VideosTable,
         "playlist_entries": PlaylistEntriesTable,
@@ -50,11 +49,10 @@ class BaseRepository:
     def __init__(
         self,
         sql_client: SQLClient,
-        logger: Optional[Logger] = None,
-        config: Optional[YarkieSettings] = None,
+        logger: Logger | None = None,
+        config: YarkieSettings | None = None,
     ):
-        """
-        Initialize the BaseRepository.
+        """Initialize the BaseRepository.
 
         Parameters
         ----------
@@ -165,7 +163,7 @@ class BaseRepository:
         try:
             with Session(self.sql_client.engine) as session:
                 # Get the id column and the requested field column
-                id_col = getattr(table_class, "id")
+                id_col = getattr(table_class, "id")  # noqa: B009 - Base has no id, each of its tables has
                 field_col = getattr(table_class, field)
 
                 stmt = select(id_col, field_col)

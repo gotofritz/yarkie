@@ -1,7 +1,7 @@
 """Module providing YouTube Data Access Object (DAO)."""
 
 from logging import Logger, getLogger
-from typing import Any, Optional
+from typing import Any, ClassVar
 
 from yt_dlp import DownloadError, YoutubeDL
 
@@ -12,22 +12,22 @@ from tools.models.models import DeletedYoutubeObj, Playlist, Video, YoutubeObj
 class YoutubeDAO:
     """Handles data access for YouTube information retrieval."""
 
-    ydl_settings = {
+    ydl_settings: ClassVar[dict[str, Any]] = {
         "logger": SilentVideoLogger(),
         "format": "mp4",
         "concurrent_fragment_downloads": 8,
         "ignore_no_formats_error": True,
     }
 
-    def __init__(self, logger: Optional[Logger] = None):
+    def __init__(self, logger: Logger | None = None):
         """Initialize the YouTube DAO."""
         self.l = logger or getLogger(__name__)
 
     def get_info(self, keys: tuple[str, ...]) -> list[YoutubeObj]:
-        """Retrieve YouTube information for the given key.
+        """Retrieve YouTube information for the given keys.
 
         Args:
-            - key: The YouTube video or playlist identifier.
+            keys: The identifiers of YouTube videos or playlists.
 
         Returns:
             A list of YouTube objects representing videos or playlists.
@@ -74,9 +74,9 @@ class YoutubeDAO:
         """Extract video information from the provided dictionary.
 
         Args:
-            - video_info: A dictionary containing information about a
+            video_info: A dictionary containing information about a
               video.
-            - playlist_id: The ID of the playlist the video belongs to
+            playlist_id: The ID of the playlist the video belongs to
               (None if standalone).
 
         Returns:
@@ -87,11 +87,11 @@ class YoutubeDAO:
             video_info["playlist_id"] = playlist_id
 
             return Video.model_validate(video_info)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - one odd video must not stop the others
             self.l.error(f"_extract_video_info error for video {video_info['id']}: {e}")
             return DeletedYoutubeObj(id=video_info["id"], playlist_id=playlist_id)
 
 
-def youtube_dao(logger: Optional[Logger] = None) -> YoutubeDAO:
+def youtube_dao(logger: Logger | None = None) -> YoutubeDAO:
     """Return a YoutubeDAO instance."""
     return YoutubeDAO(logger=logger)

@@ -10,14 +10,10 @@ from tools.commands.playlist.refresh import refresh
 @click.group()
 @click.pass_context
 def playlist(ctx: click.Context) -> None:
-    """
-    Manage playlist data and videos.
+    """Manage playlist data and videos.
 
     This command group collects all subcommands related to managing playlist data
     and videos.
-
-    Args:
-    - ctx: Click context object.
     """
     pass
 

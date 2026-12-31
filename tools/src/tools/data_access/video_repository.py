@@ -9,7 +9,7 @@ videos.
 from collections.abc import Sequence
 from logging import Logger
 from pathlib import Path
-from typing import Any, Optional, cast
+from typing import Any, cast
 
 from sqlalchemy import CursorResult, and_, delete, or_, select, update
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -25,8 +25,7 @@ from tools.orm.schema import PlaylistEntriesTable, VideosTable
 
 
 class VideoRepository(BaseRepository):
-    """
-    Manages video data in the local database.
+    """Manages video data in the local database.
 
     This repository provides methods for updating video information,
     tracking downloads, querying video data, adding videos, and
@@ -36,11 +35,10 @@ class VideoRepository(BaseRepository):
     def __init__(
         self,
         sql_client: SQLClient,
-        logger: Optional[Logger] = None,
-        config: Optional[YarkieSettings] = None,
+        logger: Logger | None = None,
+        config: YarkieSettings | None = None,
     ):
-        """
-        Initialize the VideoRepository.
+        """Initialize the VideoRepository.
 
         Parameters
         ----------
@@ -82,7 +80,7 @@ class VideoRepository(BaseRepository):
         fake_video_data = FakeVideoFactory.build().model_dump(exclude={"id"})
         try:
             all(Video.model_validate(record | fake_video_data) for record in video_data)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - the caller is told with 0
             self.logger.error(f"Invalid video data provided: {e}")
             return 0
 
@@ -139,7 +137,7 @@ class VideoRepository(BaseRepository):
             return 0
 
     def get_videos_needing_download(
-        self, *, videos: Optional[bool] = None, thumbnails: Optional[bool] = None
+        self, *, videos: bool | None = None, thumbnails: bool | None = None
     ) -> list[Video]:
         """Retrieve videos that need downloading.
 
@@ -397,14 +395,14 @@ class VideoRepository(BaseRepository):
             video_dict["last_updated"] = last_updated_factory()
             self._update_video_table(records=[video_dict])
             self.logger.info(f"Added video {video.id}")
-            return True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - the caller is told with False
             self.logger.error(f"Error adding video: {e}")
             return False
+        else:
+            return True
 
     def get_video_by_id(self, *, video_id: str) -> Video | None:
-        """
-        Get a specific video by its ID.
+        """Get a specific video by its ID.
 
         Parameters
         ----------
@@ -435,11 +433,11 @@ class VideoRepository(BaseRepository):
     def get_videos(
         self,
         *,
-        video_id: Optional[str] = None,
+        video_id: str | None = None,
         titles: Sequence[str] = (),
-        downloaded: Optional[bool] = None,
-        deleted: Optional[bool] = None,
-        limit: Optional[int] = None,
+        downloaded: bool | None = None,
+        deleted: bool | None = None,
+        limit: int | None = None,
     ) -> list[VideoRow]:
         """Get videos from the database with optional filters.
 
@@ -602,8 +600,8 @@ class VideoRepository(BaseRepository):
 def create_video_repository(
     *,
     sql_client: SQLClient,
-    logger: Optional[Logger] = None,
-    config: Optional[YarkieSettings] = None,
+    logger: Logger | None = None,
+    config: YarkieSettings | None = None,
 ) -> VideoRepository:
     """Create a VideoRepository instance with the given dependencies.
 

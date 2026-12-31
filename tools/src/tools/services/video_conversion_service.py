@@ -24,7 +24,7 @@ class VideoConversionService:
         with TemporaryDirectory() as folder:
             try:
                 _ffmpeg(*picture, *sound, "-t", "0.1", output=Path(folder) / f"probe{extension}")
-            except _FfmpegFailed as e:
+            except _FfmpegError as e:
                 name = extension.removeprefix(".")
                 raise ConversionError(f"ffmpeg cannot write '{name}' files:\n{e}") from e
 
@@ -37,13 +37,13 @@ class VideoConversionService:
         try:
             _ffmpeg("-i", f"file:{source}", output=partial)
             partial.replace(output)
-        except (_FfmpegFailed, OSError) as e:
+        except (_FfmpegError, OSError) as e:
             raise ConversionError(f"Could not write {output}:\n{e}") from e
         finally:
             partial.unlink(missing_ok=True)
 
 
-class _FfmpegFailed(Exception):
+class _FfmpegError(Exception):
     """The ffmpeg command failed. The message is ffmpeg's own."""
 
 
@@ -64,7 +64,7 @@ def _ffmpeg(*arguments: str, output: Path) -> None:
             "ffmpeg is required, but it is not installed or not on the PATH."
         ) from e
     if result.returncode != 0:
-        raise _FfmpegFailed(result.stderr.strip())
+        raise _FfmpegError(result.stderr.strip())
 
 
 def create_video_conversion_service() -> VideoConversionService:

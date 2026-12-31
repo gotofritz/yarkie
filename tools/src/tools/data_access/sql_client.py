@@ -1,6 +1,5 @@
 import logging
 from pathlib import Path
-from typing import Optional
 
 from sqlalchemy import MetaData, create_engine, text
 from sqlalchemy.orm import scoped_session, sessionmaker
@@ -12,7 +11,7 @@ metadata = MetaData()
 
 
 class SQLClient:
-    def __init__(self, *, db_url: Path, logger: Optional[logging.Logger] = None):
+    def __init__(self, *, db_url: Path, logger: logging.Logger | None = None):
         self.logger = logger or logging.getLogger(__name__)
         self.logger.debug(f"Connecting to database at {db_url}")
         self.engine = create_engine(f"sqlite:///{db_url}")
@@ -27,9 +26,7 @@ class SQLClient:
             session.close()
 
 
-def create_sql_client(
-    *, config: YarkieSettings, logger: Optional[logging.Logger] = None
-) -> SQLClient:
+def create_sql_client(*, config: YarkieSettings, logger: logging.Logger | None = None) -> SQLClient:
     """Create a SQLClient instance with the given configuration.
 
     Parameters

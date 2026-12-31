@@ -5,8 +5,7 @@ from typing import Any
 
 
 def downloading_hook(download_info: dict[str, Any], logger: Logger | None = None) -> None:
-    """
-    Progress hook for video downloading.
+    """Progress hook for video downloading.
 
     Args:
         download_info (dict): Information about the download.

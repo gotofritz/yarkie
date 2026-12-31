@@ -545,7 +545,7 @@ def test_filter_videos_needing_files_with_no_video_files(
     result = archiver_service._filter_videos_needing_files(videos)
 
     assert len(result) == 3
-    assert all(video_id == video.id for video_id, video in zip(result, videos))
+    assert all(video_id == video.id for video_id, video in zip(result, videos, strict=True))
 
 
 def test_filter_videos_needing_files_with_some_video_files(
@@ -611,7 +611,7 @@ def test_filter_videos_needing_thumbnails_with_http_urls(
     assert len(result) == 3
     assert all(
         video_id == video.id and url == video.thumbnail
-        for (video_id, url), video in zip(result, videos)
+        for (video_id, url), video in zip(result, videos, strict=True)
     )
 
 

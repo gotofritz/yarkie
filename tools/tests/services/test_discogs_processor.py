@@ -287,7 +287,6 @@ def test_process_video_handles_exceptions(processor, mock_discogs_service):
 
 def test_select_release_with_manual_id_valid(processor, mock_discogs_service):
     """Test manual release ID entry with valid ID."""
-
     # Configure mocks
     mock_discogs_service.search_releases.return_value = []
     release = Mock()

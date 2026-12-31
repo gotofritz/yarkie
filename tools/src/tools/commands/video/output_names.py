@@ -38,7 +38,7 @@ def _name(*, template: Path, video: Video, ending: str = "") -> str:
     title = re.sub(r"[\x00-\x1f\x7f/]", "_", video.title) or video.id
     while True:
         values = {"title": title, "id": video.id}
-        stem = PLACEHOLDER.sub(lambda match: values[match[1]], template.stem)
+        stem = PLACEHOLDER.sub(lambda match, values=values: values[match[1]], template.stem)
         name = f"{stem}{ending}{template.suffix}"
         if len(name.encode()) <= MAX_NAME_BYTES or not title:
             return name

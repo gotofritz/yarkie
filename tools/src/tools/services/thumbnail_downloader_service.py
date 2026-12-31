@@ -1,7 +1,6 @@
 """Service for downloading thumbnails from YouTube."""
 
 from logging import Logger, getLogger
-from typing import Optional
 
 from tools.config.app_config import YarkieSettings
 from tools.data_access.file_repository import FileRepository, file_repository
@@ -21,8 +20,8 @@ class ThumbnailDownloaderService:
         *,
         video_repository: VideoRepository,
         config: YarkieSettings,
-        file_repo: Optional[FileRepository] = None,
-        logger: Optional[Logger] = None,
+        file_repo: FileRepository | None = None,
+        logger: Logger | None = None,
     ):
         """Initialize the ThumbnailDownloaderService.
 

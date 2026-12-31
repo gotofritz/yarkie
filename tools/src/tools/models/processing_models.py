@@ -4,8 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class ProcessingResult(BaseModel):
-    """
-    Result of processing a video through the Discogs workflow.
+    """Result of processing a video through the Discogs workflow.
 
     This model encapsulates the outcome of attempting to process a video,
     including success/failure status, identifiers of created/updated records,
