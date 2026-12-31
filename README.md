@@ -1,12 +1,16 @@
 # yarkie
 
-## Tools
+yarkie keeps your YouTube playlists on your own disk. It downloads their videos, remembers them in
+a local database, and lets you search them and turn them into other formats from the command line.
+It is made for learning music, so it can also find the songs on Discogs. Inspired by
+[yark](https://github.com/Owez/yark).
 
-[![CI](https://github.com/gotofritz/yarkie/actions/workflows/ci-python.yml/badge.svg)](https://github.com/gotofritz/yarkie/actions/workflows/ci-python.yml)
-![Tools Coverage](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgotofritz%2Fyarkie%2Fmain%2Ftools%2FMakefile&search=COVERAGE_MIN%20%3A%3D%20(%5Cd%2B)&replace=%E2%89%A5%20%241%25&label=coverage&color=brightgreen)
+![A search in a terminal: two videos have "ferry" in the title, and the next command turns one into an MP3](docs/screenshot.png)
 
-Tool to manage YT videos locally. Inspired by yark
+## Documentation
 
-## Code organisation
-
-└── [tools](./tools/) # cli app
+- [User guide](docs/user-guide.md): how to install it, and the everyday tasks
+- [Developer guide](docs/developer-guide.md): how to set it up, and how it is built
+- [Contributing](CONTRIBUTING.md): how to report a problem or send a change
+- [Changelog](https://github.com/gotofritz/yarkie/releases): what changed in each release
+- [License](LICENSE): MIT
