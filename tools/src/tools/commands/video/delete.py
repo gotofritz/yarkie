@@ -46,14 +46,16 @@ def delete(
 
     click.echo(f"Deleting {len(video_ids)} video(s)...")
 
-    deleted_count = app_context.video_repository.delete_videos(
+    deleted = app_context.video_repository.delete_videos(
         video_ids=list(video_ids),
         delete_files=delete_files,
     )
 
-    if deleted_count > 0:
-        click.echo(f"Successfully deleted {deleted_count} video(s).")
-        if delete_files:
-            click.echo("Video and thumbnail files were also removed from disk.")
+    if deleted.count > 0:
+        click.echo(f"Successfully deleted {deleted.count} video(s).")
+        for file in deleted.removed_files:
+            click.echo(f"Removed {file}")
+        for file in deleted.missing_files:
+            click.echo(f"Not found: {file}", err=True)
     else:
         click.echo("No videos were deleted. Check the video IDs and try again.")

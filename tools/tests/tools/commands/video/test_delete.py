@@ -1,8 +1,10 @@
 """Tests for video delete command."""
 
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from tools.cli import cli
+from tools.models.processing_models import DeletedVideos
 
 
 def test_help(runner):
@@ -22,7 +24,7 @@ def test_delete_single_video_with_files(runner, faker):
     with patch("tools.cli.create_video_repository") as mock_factory:
         mock_repository = MagicMock()
         mock_factory.return_value = mock_repository
-        mock_repository.delete_videos.return_value = 1
+        mock_repository.delete_videos.return_value = DeletedVideos(count=1)
 
         video_id = faker.word()
         result = runner.invoke(cli, ["video", "delete", video_id])
@@ -30,7 +32,6 @@ def test_delete_single_video_with_files(runner, faker):
         assert result.exit_code == 0
         assert "Deleting 1 video(s)" in result.output
         assert "Successfully deleted 1 video(s)" in result.output
-        assert "Video and thumbnail files were also removed" in result.output
         mock_repository.delete_videos.assert_called_once_with(
             video_ids=[video_id], delete_files=True
         )
@@ -41,7 +42,7 @@ def test_delete_multiple_videos_with_files(runner, faker):
     with patch("tools.cli.create_video_repository") as mock_factory:
         mock_repository = MagicMock()
         mock_factory.return_value = mock_repository
-        mock_repository.delete_videos.return_value = 3
+        mock_repository.delete_videos.return_value = DeletedVideos(count=3)
 
         vid1 = faker.word()
         vid2 = faker.word()
@@ -52,7 +53,6 @@ def test_delete_multiple_videos_with_files(runner, faker):
         assert result.exit_code == 0
         assert "Deleting 3 video(s)" in result.output
         assert "Successfully deleted 3 video(s)" in result.output
-        assert "Video and thumbnail files were also removed" in result.output
         mock_repository.delete_videos.assert_called_once_with(
             video_ids=[vid1, vid2, vid3], delete_files=True
         )
@@ -63,14 +63,13 @@ def test_delete_video_without_files(runner, faker):
     with patch("tools.cli.create_video_repository") as mock_factory:
         mock_repository = MagicMock()
         mock_factory.return_value = mock_repository
-        mock_repository.delete_videos.return_value = 1
+        mock_repository.delete_videos.return_value = DeletedVideos(count=1)
 
         video_id = faker.word()
         result = runner.invoke(cli, ["video", "delete", video_id, "--no-files"])
 
         assert result.exit_code == 0
         assert "Successfully deleted 1 video(s)" in result.output
-        assert "Video and thumbnail files were also removed" not in result.output
         mock_repository.delete_videos.assert_called_once_with(
             video_ids=[video_id], delete_files=False
         )
@@ -81,7 +80,7 @@ def test_delete_nonexistent_video(runner, faker):
     with patch("tools.cli.create_video_repository") as mock_factory:
         mock_repository = MagicMock()
         mock_factory.return_value = mock_repository
-        mock_repository.delete_videos.return_value = 0
+        mock_repository.delete_videos.return_value = DeletedVideos(count=0)
 
         video_id = faker.word()
         result = runner.invoke(cli, ["video", "delete", video_id])
@@ -98,7 +97,7 @@ def test_delete_partial_success(runner, faker):
     with patch("tools.cli.create_video_repository") as mock_factory:
         mock_repository = MagicMock()
         mock_factory.return_value = mock_repository
-        mock_repository.delete_videos.return_value = 2
+        mock_repository.delete_videos.return_value = DeletedVideos(count=2)
 
         vid1 = faker.word()
         vid2 = faker.word()
@@ -112,3 +111,17 @@ def test_delete_partial_success(runner, faker):
         mock_repository.delete_videos.assert_called_once_with(
             video_ids=[vid1, vid2, vid3], delete_files=True
         )
+
+
+def test_delete_names_the_files_removed_and_not_found(runner):
+    """Test that the output says what happened to each file."""
+    with patch("tools.cli.create_video_repository") as mock_factory:
+        mock_factory.return_value.delete_videos.return_value = DeletedVideos(
+            count=1, removed_files=[Path("/v/a.mp4")], missing_files=[Path("/t/a.webp")]
+        )
+
+        result = runner.invoke(cli, ["video", "delete", "a"])
+
+        assert result.exit_code == 0
+        assert "Removed /v/a.mp4" in result.stdout
+        assert "Not found: /t/a.webp" in result.stderr

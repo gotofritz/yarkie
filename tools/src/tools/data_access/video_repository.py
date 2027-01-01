@@ -21,6 +21,7 @@ from tools.data_access.base_repository import BaseRepository
 from tools.data_access.sql_client import SQLClient
 from tools.models.fakes import FakeVideoFactory
 from tools.models.models import DeletedYoutubeObj, Video, VideoRow, YoutubeObj, last_updated_factory
+from tools.models.processing_models import DeletedVideos
 from tools.orm.schema import PlaylistEntriesTable, VideosTable
 
 
@@ -302,7 +303,7 @@ class VideoRepository(BaseRepository):
         self.logger.info(f"Found {len(needs_download)} video(s) needing download")
         return needs_download
 
-    def delete_videos(self, video_ids: list[str], *, delete_files: bool = True) -> int:
+    def delete_videos(self, video_ids: list[str], *, delete_files: bool = True) -> DeletedVideos:
         """Delete videos and optionally their associated files from disk.
 
         This method deletes video records from the database, removes their
@@ -318,12 +319,13 @@ class VideoRepository(BaseRepository):
 
         Returns
         -------
-        int
-            The number of videos successfully deleted.
+        DeletedVideos
+            How many videos were deleted, and which of their files were
+            removed or were not there.
         """
         if not video_ids:
             self.logger.warning("No video IDs provided for deletion")
-            return 0
+            return DeletedVideos()
 
         # Get video file paths before deletion if we need to delete files
         video_paths: dict[str, tuple[str | None, str | None]] = {}
@@ -355,27 +357,24 @@ class VideoRepository(BaseRepository):
                 session.commit()
                 deleted_count = result.rowcount if result.rowcount is not None else 0
 
-                # Delete files if requested
-                if delete_files and video_paths:
-                    for video_id in video_ids:
-                        if video_id in video_paths:
-                            video_file, thumbnail = video_paths[video_id]
-                            if video_file:
-                                video_path = Path(video_file)
-                                if video_path.exists():
-                                    video_path.unlink()
-                                    self.logger.debug(f"Deleted video file: {video_file}")
-                            if thumbnail:
-                                thumbnail_path = Path(thumbnail)
-                                if thumbnail_path.exists():
-                                    thumbnail_path.unlink()
-                                    self.logger.debug(f"Deleted thumbnail file: {thumbnail}")
+                deleted = DeletedVideos(count=deleted_count)
+                for stored_path in (path for paths in video_paths.values() for path in paths):
+                    # A thumbnail that was never downloaded is still a web address
+                    if not stored_path or stored_path.startswith("http"):
+                        continue
+                    # Some rows have a path that starts with ~
+                    file = Path(stored_path).expanduser()
+                    if file.is_file():
+                        file.unlink()
+                        deleted.removed_files.append(file)
+                    else:
+                        deleted.missing_files.append(file)
 
                 self.logger.info(f"Deleted {deleted_count} video(s) and their entries")
-                return deleted_count
+                return deleted
         except SQLAlchemyError as e:
             self.logger.error(f"Error deleting videos: {e}")
-            return 0
+            return DeletedVideos()
 
     def add_video(self, video: Video) -> bool:
         """Add a new video to the database.
