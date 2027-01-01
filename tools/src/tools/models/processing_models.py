@@ -1,5 +1,7 @@
 """Pydantic models for processing results and workflows."""
 
+from pathlib import Path
+
 from pydantic import BaseModel, Field
 
 
@@ -35,3 +37,11 @@ class ProcessingResult(BaseModel):
     artist_ids: list[int] = Field(default_factory=list)
     track_id: int | None = None
     error: str | None = None
+
+
+class DeletedVideos(BaseModel):
+    """How many videos were deleted, and what happened to their files."""
+
+    count: int = 0
+    removed_files: list[Path] = Field(default_factory=list)
+    missing_files: list[Path] = Field(default_factory=list)

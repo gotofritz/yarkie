@@ -88,7 +88,7 @@ New repository methods have been added to support these commands:
 - `disable_playlists(playlist_ids: list[str]) -> int`
 
 ### VideoRepository
-- `delete_videos(video_ids: list[str], delete_files: bool = True) -> int`
+- `delete_videos(video_ids: list[str], delete_files: bool = True) -> DeletedVideos`
 - `add_video(video: Video) -> bool`
 - `get_videos(downloaded: bool = None, deleted: bool = None, limit: int = None) -> list[Video]`
 

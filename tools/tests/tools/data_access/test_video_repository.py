@@ -1,14 +1,17 @@
 """Tests for VideoRepository."""
 
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tools.config.app_config import YarkieSettings
 from tools.data_access.sql_client import SQLClient
 from tools.data_access.video_repository import VideoRepository, create_video_repository
 from tools.models.fakes import FakeDeletedVideoFactory, FakeVideoFactory
+from tools.models.processing_models import DeletedVideos
 from tools.orm.schema import VideosTable
 
 # Tests for update_videos
@@ -385,9 +388,9 @@ def test_delete_videos_deletes_videos_and_entries(db_with_videos: SQLClient) -> 
         result = session.execute(stmt).fetchone()
         assert result is not None
 
-    deleted_count = repository.delete_videos(video_ids=["video1"], delete_files=False)
+    deleted = repository.delete_videos(video_ids=["video1"], delete_files=False)
 
-    assert deleted_count == 1
+    assert deleted.count == 1
 
     # Verify video was deleted
     with Session(db_with_videos.engine) as session:
@@ -401,9 +404,9 @@ def test_delete_videos_returns_zero_for_empty_list(test_sql_client: SQLClient) -
     mock_logger = Mock()
     repository = VideoRepository(sql_client=test_sql_client, logger=mock_logger)
 
-    deleted_count = repository.delete_videos(video_ids=[])
+    deleted = repository.delete_videos(video_ids=[])
 
-    assert deleted_count == 0
+    assert deleted.count == 0
     mock_logger.warning.assert_called_once()
 
 
@@ -415,10 +418,80 @@ def test_delete_videos_logs_error_on_database_failure(test_sql_client: SQLClient
     # Close the engine to simulate database failure
     test_sql_client.engine.dispose()
 
-    deleted_count = repository.delete_videos(video_ids=["test"])
+    deleted = repository.delete_videos(video_ids=["test"])
 
-    assert deleted_count == 0
+    assert deleted.count == 0
     mock_logger.error.assert_called_once()
+
+
+@pytest.mark.parametrize("prefix", ["~", "{home}"])
+def test_delete_videos_removes_files_in_home(
+    test_sql_client: SQLClient,
+    mock_config: YarkieSettings,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    prefix: str,
+) -> None:
+    """Should remove the files whether or not their stored path starts with ~."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    files = [tmp_path / "a.mp4", tmp_path / "a.webp"]
+    other = tmp_path / "b.mp4"
+    for file in (*files, other):
+        file.touch()
+    folder = prefix.format(home=tmp_path)
+    with Session(test_sql_client.engine) as session:
+        session.add(
+            VideosTable(
+                id="a",
+                title="A",
+                video_file=f"{folder}/a.mp4",
+                thumbnail=f"{folder}/a.webp",
+            )
+        )
+        session.add(VideosTable(id="b", title="B", video_file=f"{folder}/b.mp4"))
+        session.commit()
+    repository = VideoRepository(sql_client=test_sql_client, logger=Mock(), config=mock_config)
+
+    deleted = repository.delete_videos(video_ids=["a"])
+
+    assert deleted == DeletedVideos(count=1, removed_files=files)
+    assert list(tmp_path.iterdir()) == [other]
+
+
+def test_delete_videos_keep_files_leaves_them(
+    test_sql_client: SQLClient, mock_config: YarkieSettings, tmp_path: Path
+) -> None:
+    """Should not touch the files when asked to keep them."""
+    file = tmp_path / "a.mp4"
+    file.touch()
+    with Session(test_sql_client.engine) as session:
+        session.add(VideosTable(id="a", title="A", video_file=str(file)))
+        session.commit()
+    repository = VideoRepository(sql_client=test_sql_client, logger=Mock(), config=mock_config)
+
+    assert repository.delete_videos(video_ids=["a"], delete_files=False) == DeletedVideos(count=1)
+    assert file.exists()
+
+
+def test_delete_videos_reports_files_that_are_not_there(
+    test_sql_client: SQLClient, mock_config: YarkieSettings
+) -> None:
+    """Should not take the address of a thumbnail for a file."""
+    with Session(test_sql_client.engine) as session:
+        session.add(
+            VideosTable(
+                id="a",
+                title="A",
+                video_file="/nowhere/a.mp4",
+                thumbnail="https://x.com/a.webp",
+            )
+        )
+        session.commit()
+    repository = VideoRepository(sql_client=test_sql_client, logger=Mock(), config=mock_config)
+
+    deleted = repository.delete_videos(video_ids=["a"])
+
+    assert deleted == DeletedVideos(count=1, missing_files=[Path("/nowhere/a.mp4")])
 
 
 # Tests for add_video
