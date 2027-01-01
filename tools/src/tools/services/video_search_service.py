@@ -2,7 +2,6 @@
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from pathlib import Path
 
 from tools.data_access.video_repository import VideoRepository
 from tools.models.models import Video, VideoRow
@@ -66,7 +65,7 @@ class VideoSearchService:
 
 
 def _has_file(video: Video) -> bool:
-    return bool(video.video_file) and Path(video.video_file).is_file()
+    return video.video_path.is_file()
 
 
 def create_video_search_service(*, video_repository: VideoRepository) -> VideoSearchService:
