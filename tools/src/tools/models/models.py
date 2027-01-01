@@ -2,6 +2,7 @@
 
 from collections.abc import Iterable
 from datetime import datetime
+from pathlib import Path
 
 from pydantic import BaseModel, Field
 
@@ -76,6 +77,14 @@ class Video(BaseModel, extra="ignore"):
     deleted: bool = False
     downloaded: bool = False
     last_updated: datetime = Field(default_factory=datetime.now)
+
+    @property
+    def video_path(self) -> Path:
+        """Return where the video's file should be, which is no file if it never had one.
+
+        In some rows of the database the path starts with ~.
+        """
+        return Path(self.video_file or "").expanduser()
 
     def title_contains(self, texts: Iterable[str]) -> bool:
         """Tell whether the title contains every one of the texts, in any case."""
