@@ -105,7 +105,7 @@ def _convert_one(*, videos: list[Video], output: Path, converter: VideoConversio
             return
         video = picked
 
-    source = Path(str(video.video_file))
+    source = video.video_path
     if output.exists():
         if output.samefile(source):
             raise click.ClickException(f"'{output}' is the video itself.")
@@ -127,7 +127,7 @@ def _convert_all(*, videos: list[Video], template: Path, converter: VideoConvers
             click.echo(f"Skipped '{output}': it already exists.", err=True)
             continue
         try:
-            converter.convert(source=Path(str(video.video_file)), output=output)
+            converter.convert(source=video.video_path, output=output)
         except ConversionError as e:
             failures.append(f"{video.id} ({video.title}): {e}")
         else:

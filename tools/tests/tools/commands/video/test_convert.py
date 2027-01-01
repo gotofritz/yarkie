@@ -426,3 +426,33 @@ def test_convert_every_video_carries_on_after_a_failure(convert, converter) -> N
     failure = result.stderr[result.stderr.index("1 of 3") :]
     assert "Song 2" in failure
     assert "it broke" in failure
+
+
+@pytest.mark.parametrize("output", ["song.mp3", "{title}.mp3"])
+@pytest.mark.parametrize(
+    ("args", "stdin"), [(["-i", "abc"], ""), (["-i", "what"], ""), ([], "abc\n")]
+)
+def test_convert_file_path_starts_with_home_finds_it(
+    convert, library, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, output, args, stdin
+) -> None:
+    """Should understand the ~ that older rows of the database have in the path."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    library("abc", "So What").video_file = "~/library/abc.mp4"
+
+    result = convert(*args, output, stdin=stdin)
+
+    assert result.exit_code == 0, result.output
+    assert Path(output.format(title="So What")).read_text() == "converted abc"
+
+
+def test_convert_output_is_the_source_in_home_is_an_error(
+    convert, library, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Should recognise the video itself when its path starts with ~."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    library("abc", "So What").video_file = "~/library/abc.mp4"
+
+    result = convert("-i", "abc", "~/library/abc.mp4", stdin="y\n")
+
+    assert result.exit_code == 1
+    assert "itself" in result.stderr
