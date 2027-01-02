@@ -5,7 +5,7 @@ components:
 synced:
   tools:
     make/python: {version: 2, path: tools/mk/python.mk}
-    make/common: {version: 3, path: tools/mk/common.mk}
+    make/common: {version: 4, path: tools/mk/common.mk}
     tooling/ruff: {version: 1, path: tools/ruff.shared.toml}
   .:
     github/settings: {version: 4, path: infra/modules/repository/main.tf}
